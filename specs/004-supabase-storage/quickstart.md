@@ -91,7 +91,7 @@ The public site runs commit `1294c99` with the new storage.
 | Lock limit through the pooler | A blocked request ended with a clear error after about 2 seconds, then the server recovered |
 | Production build before publishing | Deployment and browser checks passed |
 | Public site | Deployment check passed: 20 of 20 openings within 2 seconds, slowest 83 ms |
-| First scheduled cleanup | Not confirmed yet |
+| First scheduled cleanup | Succeeded at 18:17 UTC; no expired sessions or rate limits left |
 
 Limits of these checks: the statement and idle limits are set on the login but were not triggered
 through the pooler. `python-browser.mjs` cannot finish on a deployment, because visitors' limits

@@ -150,7 +150,7 @@ documentation.
 - [X] T049 **Approval.** The maintainer adds `BIBREF_DATABASE_URL` to Vercel as a secret; the uninstalled Redis resource is disconnected from this project, as in rollout step 3 of `contracts/operations.md`.
 - [X] T050 **Approval.** Deploy a private preview and run `server/test/deployment-check.mjs` and `server/test/browser.mjs`. With read-only checks, confirm the login name, the connection count and that the login's statement, lock and idle limits apply through the pooler. Confirm encryption from the server's side of the connection.
 - [X] T051 **Approval.** Build production without publishing it, run the checks, publish that exact build and run `server/test/deployment-check.mjs` on the public address (SC-001, SC-007).
-- [ ] T052 Within 24 hours, confirm a successful cleanup run, then record the rollout results in `specs/004-supabase-storage/quickstart.md` and update `next-steps.md`.
+- [X] T052 Within 24 hours, confirm a successful cleanup run, then record the rollout results in `specs/004-supabase-storage/quickstart.md` and update `next-steps.md`.
 
 ---
 
