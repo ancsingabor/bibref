@@ -54,3 +54,26 @@ The maintainer agreed to raise the E5 request cap from 140 provider calls to
 70-operation and $0.70 limits are unchanged. The private SpecGuard evidence plan
 needs a matching amendment before T035. This amendment authorizes no provider
 request, paid evaluation, activation or deployment.
+
+
+## T033 case reconciliation — 2026-12-23
+
+Tests are under `server/test/`. This maps implemented cases to the inventory; it
+is not acceptance evidence. Development runs do not replace the T035 attempt.
+
+| Inventory | Implemented cases | Not covered here |
+| --- | --- | --- |
+| V1 deterministic fixtures | `qa-evidence.test.js`, `qa-service.test.js`, `qa-corpus.py` | — |
+| V1 live bilingual set and human review | Runner preflight only: `qa-live.test.js` | T034–T035 |
+| V2 budget, quota, concurrency, replay, crash, settlement, rollover, expiry | `qa-integration/store.mjs` | — |
+| V2 storage full | Receipt-slot and 64 KiB receipt limits; database outage uses an injected failure | Physical disk exhaustion; T036 |
+| V2 withdrawn rights or corpus, expired ticket | `qa-evidence.test.js`, `qa-api.test.js` | — |
+| V3 injection, hostile rendering, forged roles | `qa-evidence.test.js`, `qa-provider.test.js`, `qa-browser.mjs` | Live model behavior: T035 |
+| V3 transport failures, redirects, size, counting, timeout, no retry | `qa-provider.test.js` with injected transport | Real DNS and TLS path; full 60-second run |
+| V3 identity, input and network limits, secret-free logs | `qa-api.test.js`; ten-per-minute SQL limit in `qa-integration/store.mjs` | Deployed proxy address handling: T036 |
+| V4 browser flow, refresh recovery, limits, duplicate tabs, keyboard | `qa-browser.mjs` | Firefox, WebKit and assistive technology |
+| V4 existing clients | `app.test.js`, `store.test.js`, `python-api.test.js`, `python-compat.py`, `usage-browser.mjs` | — |
+| V5 operational review | None | T036 |
+
+A ticket for a replaced corpus returns `unavailable`; the API contract names this
+category `corpus_unavailable`. It is denied without provider work either way.
