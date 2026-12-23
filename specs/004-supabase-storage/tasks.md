@@ -145,12 +145,12 @@ documentation.
 - [X] T044 Run the full workflow on GitHub Actions for the final commit, review the diff for credentials and private details, and confirm in `specs/004-supabase-storage/quickstart.md` that every scenario has a result.
 - [X] T045 **Approval.** Run the SpecGuard review step: present the exact final checks and their conditions, and get the maintainer's decision on one attempt. Keep the record private and note the decision date in `specs/004-supabase-storage/contracts/verification.md`.
 - [X] T046 Run the approved attempt once with the mandatory SpecGuard verify step and assess it. Stop on every outcome, without repair or repetition. Record only a summary in `specs/004-supabase-storage/contracts/verification.md`.
-- [ ] T047 **Approval.** Open the pull request to `feat/server-web-vercel` and, after the maintainer's review, merge it. Confirm that the merged commit contains the security update and no `server/qa/` files (FR-029).
-- [ ] T048 **Approval.** The maintainer runs `server/db/001-storage.sql`, sets the login password and runs `server/db/schedule.sql` in Supabase. Compare the other applications' schemas, rights and migration history before and after with read-only checks, as in rollout step 2 of `contracts/operations.md`.
-- [ ] T049 **Approval.** The maintainer adds `BIBREF_DATABASE_URL` to Vercel as a secret; the uninstalled Redis resource is disconnected from this project, as in rollout step 3 of `contracts/operations.md`.
-- [ ] T050 **Approval.** Deploy a private preview and run `server/test/deployment-check.mjs` and `server/test/browser.mjs`. With read-only checks, confirm the login name, the connection count and that the login's statement, lock and idle limits apply through the pooler. Confirm encryption from the server's side of the connection.
-- [ ] T051 **Approval.** Build production without publishing it, run the checks, publish that exact build and run `server/test/deployment-check.mjs` on the public address (SC-001, SC-007).
-- [ ] T052 Within 24 hours, confirm a successful cleanup run, then record the rollout results in `specs/004-supabase-storage/quickstart.md` and update `next-steps.md`.
+- [X] T047 **Approval.** Open the pull request to `feat/server-web-vercel` and, after the maintainer's review, merge it. Confirm that the merged commit contains the security update and no `server/qa/` files (FR-029).
+- [X] T048 **Approval.** The maintainer runs `server/db/001-storage.sql`, sets the login password and runs `server/db/schedule.sql` in Supabase. Compare the other applications' schemas, rights and migration history before and after with read-only checks, as in rollout step 2 of `contracts/operations.md`.
+- [X] T049 **Approval.** The maintainer adds `BIBREF_DATABASE_URL` to Vercel as a secret; the uninstalled Redis resource is disconnected from this project, as in rollout step 3 of `contracts/operations.md`.
+- [X] T050 **Approval.** Deploy a private preview and run `server/test/deployment-check.mjs` and `server/test/browser.mjs`. With read-only checks, confirm the login name, the connection count and that the login's statement, lock and idle limits apply through the pooler. Confirm encryption from the server's side of the connection.
+- [X] T051 **Approval.** Build production without publishing it, run the checks, publish that exact build and run `server/test/deployment-check.mjs` on the public address (SC-001, SC-007).
+- [X] T052 Within 24 hours, confirm a successful cleanup run, then record the rollout results in `specs/004-supabase-storage/quickstart.md` and update `next-steps.md`.
 
 ---
 

@@ -89,8 +89,10 @@ The maintainer runs these files in Supabase's SQL editor. Each may be repeated, 
 touches other schemas or the shared migration history.
 
 1. `db/001-storage.sql` creates the roles, schema and functions.
-2. `ALTER ROLE bibref_server_login PASSWORD '...'` sets a long random password. Enter it only
-   in the SQL editor and never save the query.
+2. Set the login's password with `python3 -I server/db/new-password.py` in a Terminal window
+   (macOS). It puts a random password on the clipboard for your password manager, then the SQL
+   command to run in the SQL editor. The command contains only a SCRAM verifier, because Supabase
+   logs `ALTER ROLE` commands. Never run one with the plain password.
 3. `db/schedule.sql` removes expired data every six hours. It needs `pg_cron`.
 4. Copy the address of the shared pooler in transaction mode from Supabase's Connect dialog.
    Replace its user `postgres` with `bibref_server_login`, keeping the part after the dot.

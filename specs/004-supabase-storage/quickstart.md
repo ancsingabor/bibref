@@ -78,3 +78,22 @@ BIBREF_WEB_URL=https://DEPLOYMENT node test/browser.mjs
 
 The deployment check will also open one session 20 times after a warm-up and report how many
 openings took at most 2 seconds. At least 19 must.
+
+## Rollout result, 2026-12-23
+
+The public site runs commit `1294c99` with the new storage.
+
+| Check | Result |
+|---|---|
+| Setup in the shared project | Applied; nothing belonging to other applications changed because of it |
+| Server login | Calls only its 14 functions, reads no tables except the documented `net` exception, 10 connections at most |
+| Private preview | Deployment, browser and cancellation checks passed; at most 2 connections seen |
+| Lock limit through the pooler | A blocked request ended with a clear error after about 2 seconds, then the server recovered |
+| Production build before publishing | Deployment and browser checks passed |
+| Public site | Deployment check passed: 20 of 20 openings within 2 seconds, slowest 83 ms |
+| First scheduled cleanup | Succeeded at 18:17 UTC; no expired sessions or rate limits left |
+
+Limits of these checks: the statement and idle limits are set on the login but were not triggered
+through the pooler. `python-browser.mjs` cannot finish on a deployment, because visitors' limits
+allow five Python runs per hour from one network. Its first two parts passed on the preview, and
+the whole test passes on GitHub Actions.

@@ -1,5 +1,11 @@
 # Next steps
 
+## Released: Supabase storage
+
+Since 2026-12-23 the public site stores sessions, history and limits in PostgreSQL (Supabase).
+See `specs/004-supabase-storage/quickstart.md` for the results. Next is slice 005, reliable
+citations for the Aquinas Q&A, which stays disabled.
+
 ## Implemented: Shared usage and recent activity
 
 The compact disclosure below the header helps users understand server availability
