@@ -132,3 +132,59 @@ test('counting cannot extend the deadline or exceed the evaluation request budge
 test('real provider transport cannot opt out of exact counting', () => {
   assert.throws(() => createProvider({ price, countTransport: null }), { message: 'provider_count_required' });
 });
+
+const completed = (change = {}) => JSON.stringify({ model: MODEL, status: 'completed',
+  usage: { input_tokens: 100, output_tokens: 5 },
+  output: [{ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text',
+    text: JSON.stringify({ claims: [], citations: [], translations: [], partial: false }) }] }], ...change });
+
+for (const [name, response] of [
+  ['HTTP 429', { status: 429, body: 'private-sentinel' }],
+  ['HTTP 500', { status: 500, body: 'private-sentinel' }],
+  ['truncated JSON', { status: 200, body: completed().slice(0, -20) }],
+  ['a different model', { status: 200, body: completed({ model: 'private-sentinel' }) }],
+  ['missing usage', { status: 200, body: completed({ usage: undefined }) }],
+  ['negative usage', { status: 200, body: completed({ usage: { input_tokens: -1, output_tokens: 5 } }) }],
+  ['a nonterminal status', { status: 200, body: completed({ status: 'in_progress' }) }],
+]) {
+  test(name + ' leaves the outcome unknown without a retry or leaked payload', async () => {
+    let calls = 0;
+    const provider = createProvider({ price, key: 'private-sentinel', now: () => now,
+      transport: async () => { calls++; return response; } });
+    await assert.rejects(provider.invoke('generation', { question: 'test' }, now + 10000), error => {
+      assert.equal(error.message, 'provider_unknown');
+      assert.doesNotMatch(String(error.stack) + String(error.cause), /private-sentinel/);
+      return true;
+    });
+    assert.equal(calls, 1);
+  });
+}
+
+for (const [name, change] of [
+  ['incomplete', { status: 'incomplete' }],
+  ['empty', { output: [] }],
+  ['duplicated', { output: [...JSON.parse(completed()).output, ...JSON.parse(completed()).output] }],
+]) {
+  test(name + ' output fails with its known cost', async () => {
+    const provider = createProvider({ price, now: () => now,
+      transport: async () => ({ status: 200, body: completed(change) }) });
+    assert.deepEqual(await provider.invoke('generation', { question: 'test' }, now + 10000),
+      { cost: 100n * 750n + 5n * 4500n, failed: true });
+  });
+}
+
+test('a stalled provider is aborted at the stage deadline without a retry', async () => {
+  let calls = 0;
+  const keepAlive = setTimeout(() => {}, 5000);
+  try {
+    const provider = createProvider({ price, now: () => now, transport: (_body, _key, signal) => {
+      calls++;
+      return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+    } });
+    // Two seconds are reserved for settlement, leaving 50 ms for transport.
+    await assert.rejects(provider.invoke('generation', { question: 'test' }, now + 2050), { message: 'provider_unknown' });
+    assert.equal(calls, 1);
+  } finally {
+    clearTimeout(keepAlive);
+  }
+});

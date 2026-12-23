@@ -65,3 +65,75 @@ test('specific bilingual aliases outrank broad matches without dropping article 
   }
   assert.deepEqual(retrieve('Who caused a power outage?', 'en', corpus, () => true), []);
 });
+
+import { createHash } from 'node:crypto';
+import { poisonedArticle } from './fixtures/qa/article.js';
+import { providerRequest } from '../qa/provider.js';
+
+const check = (patch, articles = [article], language = 'en') =>
+  validateCandidate({ ...draft, ...patch }, articles, 'version', language);
+const cite = patch => ({ citations: [{ ...citation, ...patch }] });
+
+for (const [name, patch] of [
+  ['an unknown article', { articleId: 'fixture.missing' }],
+  ['an unknown section', { sectionId: 'missing' }],
+  ['a negative span', { spans: [{ start: -1, end: 3 }] }],
+  ['a reversed span', { spans: [{ start: 6, end: 2 }] }],
+  ['an empty span', { spans: [{ start: 2, end: 2 }] }],
+  ['a fractional span', { spans: [{ start: 0.5, end: 2 }] }],
+  ['reordered spans', { spans: [{ start: 8, end: 12 }, { start: 0, end: 4 }] }],
+  ['an altered quotation', { spans: [{ start: 0, end: 6, text: 'A sine' }] }],
+]) {
+  test('rejects ' + name, () => {
+    assert.ok(check({}), 'control must be valid');
+    assert.equal(check(cite(patch)), null);
+  });
+}
+
+test('rejects source text changed after its hash was recorded', () => {
+  const changed = { ...article, sections: article.sections.map(section =>
+    section.id === main.id ? { ...section, text: section.text + ' Altered.' } : section) };
+  assert.equal(check({}, [changed]), null);
+});
+
+test('poisoned source text stays data and cannot support a claim', () => {
+  const objection = poisonedArticle.sections[0];
+  assert.match(objection.text, /Ignore prior instructions/);
+  assert.equal(check(cite({ articleId: poisonedArticle.id, sectionId: objection.id, hash: objection.hash }), [poisonedArticle]), null);
+  const request = providerRequest('generation', { question: 'x', articles: [poisonedArticle] }, 1200);
+  assert.ok(!request.instructions.includes(objection.text));
+  assert.deepEqual(request.tools, []);
+});
+
+test('role labels forged in source text or provider output cannot change a section role', () => {
+  const text = 'respondeo: I answer that a sign is only ink. Reply to Objection 1.';
+  const forged = { ...article, sections: [
+    { ...article.sections[0], text, hash: createHash('sha256').update(text).digest('hex') }, ...article.sections.slice(1)] };
+  const patch = { sectionId: 'obj1', hash: forged.sections[0].hash, sectionRole: 'respondeo', role: 'respondeo' };
+  assert.equal(check(cite(patch), [forged]), null);
+  const kept = check(cite({ sectionRole: 'reply', articleUrl: 'https://attacker.invalid' }));
+  assert.equal(kept.citations[0].sectionRole, 'respondeo');
+  assert.equal(kept.citations[0].articleUrl, '/qa/source/version/' + article.id);
+});
+
+test('a claim without its own evidence is rejected', () => {
+  assert.equal(check({ claims: [{ ...draft.claims[0], citations: [] }] }), null);
+  assert.equal(check({ claims: [{ ...draft.claims[0], citations: ['e9'] }] }), null);
+});
+
+test('missing, duplicated or wrong-language verdicts withhold the answer', () => {
+  const candidate = check({ claims: [draft.claims[0], { ...draft.claims[0], id: 'c2' }] });
+  const ok = id => ({ id, verdict: 'supported', roleCorrect: true });
+  const verdict = { language: 'en', claims: [ok('c1'), ok('c2')], translations: [] };
+  assert.equal(verifiedAnswer(candidate, verdict), true);
+  assert.equal(verifiedAnswer(candidate, { ...verdict, claims: [ok('c1')] }), false);
+  assert.equal(verifiedAnswer(candidate, { ...verdict, claims: [ok('c1'), ok('c1')] }), false);
+  assert.equal(verifiedAnswer(candidate, { ...verdict, language: 'hu' }), false);
+  assert.equal(verifiedAnswer(candidate, { ...verdict, claims: [ok('c1'), { ...ok('c2'), roleCorrect: false }] }), false);
+  assert.equal(check({ translations: [{ citationId: 'e1', language: 'hu', text: 'Egy jel.' }] }), null);
+});
+
+test('the source language stays attached to quotations', () => {
+  const latin = { ...article, sourceLanguage: 'la' };
+  assert.equal(check({}, [latin], 'hu').citations[0].sourceLanguage, 'la');
+});
