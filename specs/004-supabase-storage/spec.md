@@ -122,7 +122,7 @@ application, apply and undo the bibref setup and try to cross the boundary both 
 **Acceptance Scenarios**:
 
 1. **Given** bibref's server login, **When** it tries to read or change another
-   application's data, **Then** it is refused.
+   application's data, **Then** it is refused, except for the exception in FR-020.
 2. **Given** the credentials Supabase offers to browsers, **When** they are used to request
    bibref data, **Then** nothing is returned or changed.
 3. **Given** another application's data and migration history, **When** bibref's database
@@ -250,6 +250,8 @@ run the checks.
   project, only in areas belonging to bibref.
 - **FR-020**: The server MUST use its own restricted login. It MUST NOT be able to access
   other applications' data, change the database structure or manage other logins.
+  *Exception approved 2026-12-23*: Supabase's own `net` schema, which it opens to every
+  login and the maintainer cannot close. The server MUST NOT use it. See [plan.md](plan.md).
 - **FR-021**: bibref data MUST NOT be reachable through Supabase's public interfaces or
   with credentials meant for browsers.
 - **FR-022**: Applying, repeating or undoing bibref's database setup MUST NOT change or
@@ -306,7 +308,7 @@ run the checks.
 - **SC-004**: In every tested interruption, saved sessions keep their last confirmed state,
   no command starts without an admission record, and none is repeated automatically.
 - **SC-005**: All attempts to cross between bibref and another application's data, or to
-  reach bibref data with browser credentials, are refused.
+  reach bibref data with browser credentials, are refused, except as noted in FR-020.
 - **SC-006**: Applying and then undoing the database setup leaves another application's
   stand-in data and migration history identical.
 - **SC-007**: On the deployed site, 95% of session openings complete within 2 seconds when
