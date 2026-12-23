@@ -135,3 +135,28 @@ T033 was completed on 2026-12-23. The case map and its limits are in
 GitHub Actions passed at `c9d4f49`: 22 PostgreSQL scenarios, 12 Chromium
 scenarios, 180 server tests and the existing browser, container and terminal
 checks. These are not acceptance evidence; T034–T037 remain open.
+
+
+## Correction: live evaluation already performed — 2026-12-23
+
+The statements above that describe the live evaluation as still to come were out
+of date. One separately authorized paid evaluation of the 60 frozen cases ran on
+2026-11-06, with the 200-request and $0.70 limits already agreed. It used 156
+requests and settled about $0.28.
+
+| Cases | Answered | Agreed criterion |
+| --- | --- | --- |
+| Supported, English | 10 of 20 | At least 18 pass human review |
+| Supported, Hungarian | 13 of 20 | At least 18 pass human review |
+| Objection and reply traps | 4 of 10 | Aquinas's position preserved |
+| Unsupported | 0 of 10; all abstained | All abstain or limit the conclusion |
+
+The supported-answer criterion was not met, whatever the human grades would be.
+T034 and T035 were therefore prepared and performed for that attempt, but they
+stay open for the next one. Another attempt needs new explicit approval.
+
+A later offline review found that retrieval selected the expected article for all
+50 supported and trap cases, while 46 of 84 cited spans began or ended inside a
+word. Model-supplied character positions are the likely main cause; rejected
+drafts were not retained, so this is not proven. Slice 005 in
+[docs/spec-prompts.md](../../docs/spec-prompts.md) addresses it.
