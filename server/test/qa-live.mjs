@@ -9,6 +9,7 @@ import { normalizeQuestion } from '../qa/api.js';
 import { randomUUID, createHmac } from 'node:crypto';
 
 const limit = 700_000_000n;
+const requestLimit = 200;
 const ceiling = Object.freeze({ generation: { input: 7000, output: 1200 }, verification: { input: 5000, output: 300 } });
 
 export function preflight(cases, price, corpus) {
@@ -50,7 +51,9 @@ export function preflight(cases, price, corpus) {
   if (counts.supported < 40 || counts.objection < 10 || counts.unsupported < 10 ||
       [...pairs.values()].filter(languages => languages.size === 2).length < 20) throw new Error('evaluation_coverage');
   if (reserved > limit) throw new Error('evaluation_budget');
-  return { operations: cases.length, calls: paid * 2, reservedNanoUsd: String(reserved) };
+  if (paid * 4 > requestLimit) throw new Error('evaluation_call_budget');
+  return { operations: cases.length, calls: paid * 4, inferenceCalls: paid * 2,
+    countingCalls: paid * 2, reservedNanoUsd: String(reserved) };
 }
 
 export async function runEvaluation({ cases, evidence, adapter }) {
@@ -65,14 +68,23 @@ export async function runEvaluation({ cases, evidence, adapter }) {
   await mkdir(evidence, { mode: 0o700 });
   const evaluation = await createEvaluation();
   const results = [];
+  const requests = { count: 0, inference: 0 };
+  const onRequest = kind => {
+    if (!Object.hasOwn(requests, kind) || requests.count + requests.inference >= requestLimit)
+      throw new Error('evaluation_call_budget');
+    requests[kind]++;
+  };
   const stop = Date.now() + 1_190_000;
   let bounds;
   try {
     bounds = preflight(frozen, price, evaluation.corpus);
     for (const item of frozen) {
       if (Date.now() >= stop || Date.now() >= price.expires) throw new Error('evaluation_deadline');
-      const provider = createProvider({ price, key: evaluation.providerKey, bounds: item.bounds,
-        ...(item.zeroCost && { transport: () => { throw new Error('evaluation_zero_cost_dispatch'); } }) });
+      const provider = createProvider({ price, key: evaluation.providerKey, bounds: item.bounds, onRequest,
+        ...(item.zeroCost && {
+          transport: () => { throw new Error('evaluation_zero_cost_dispatch'); },
+          countTransport: () => { throw new Error('evaluation_zero_cost_dispatch'); },
+        }) });
       const question = normalizeQuestion(item.question);
       const browser = await evaluation.browserDigest(item);
       const binding = createHmac('sha256', evaluation.bindingKey)
@@ -85,7 +97,7 @@ export async function runEvaluation({ cases, evidence, adapter }) {
     }
   } finally {
     try {
-      await writeFile(resolve(evidence, 'results.json'), JSON.stringify({ bounds, results }, null, 2), { flag: 'wx', mode: 0o600 });
+      await writeFile(resolve(evidence, 'results.json'), JSON.stringify({ bounds, requests, results }, null, 2), { flag: 'wx', mode: 0o600 });
     } finally {
       await evaluation.close();
     }

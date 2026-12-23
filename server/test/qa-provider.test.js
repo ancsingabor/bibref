@@ -62,3 +62,73 @@ test('expired deadlines and excess token input are rejected before transport', a
   await assert.rejects(provider.invoke('generation', { question: 'test' }, now), { message: 'provider_bound' });
   await assert.rejects(provider.invoke('generation', { question: 'hello '.repeat(10000) }, now + 10000), { message: 'provider_bound' });
 });
+
+test('exact counting gates inference with identical input, instructions and schema', async () => {
+  const seen = [];
+  let counted;
+  let countSignal;
+  const provider = createProvider({ price, key: 'fixture', now: () => now,
+    onRequest: kind => seen.push(kind),
+    countTransport: async (body, _key, signal) => {
+      counted = JSON.parse(body);
+      countSignal = signal;
+      return { status: 200, body: JSON.stringify({ object: 'response.input_tokens', input_tokens: 7000 }) };
+    },
+    transport: async (body, _key, signal) => {
+      const request = JSON.parse(body);
+      for (const field of ['model', 'instructions', 'input', 'tools', 'reasoning', 'text']) {
+        assert.deepEqual(request[field], counted[field], field);
+      }
+      assert.equal(signal, countSignal, 'counting and inference share the stage deadline');
+      return { status: 200, body: JSON.stringify({ model: MODEL, status: 'completed',
+        usage: { input_tokens: 7000, output_tokens: 5 },
+        output: [{ type: 'message', role: 'assistant', status: 'completed', content: [{ type: 'output_text',
+          text: JSON.stringify({ claims: [], citations: [], translations: [], partial: false }) }] }],
+      }) };
+    } });
+  assert.equal((await provider.invoke('generation', { question: 'fixture' }, now + 10000)).failed, undefined);
+  assert.deepEqual(seen, ['count', 'inference']);
+});
+
+test('untrusted, oversized or failed counts never send inference or retain a paid charge', async () => {
+  const responses = [
+    { status: 302, body: '{}' },
+    { status: 200, body: 'private-sentinel' },
+    { status: 200, body: 'x'.repeat(1024 * 1024 + 1) },
+    ...[7001, -1, 1.5, '100', null].map(input_tokens => ({ status: 200,
+      body: JSON.stringify({ object: 'response.input_tokens', input_tokens }) })),
+    { status: 200, body: JSON.stringify({ object: 'wrong', input_tokens: 100 }) },
+  ];
+  for (const response of responses) {
+    let calls = 0;
+    const provider = createProvider({ price, key: 'private-sentinel', now: () => now,
+      countTransport: async () => { calls++; return response; },
+      transport: () => assert.fail('inference sent after invalid count') });
+    assert.deepEqual(await provider.invoke('generation', { question: 'fixture' }, now + 10000), { cost: 0n, failed: true });
+    assert.equal(calls, 1, 'counting is not retried');
+  }
+  const provider = createProvider({ price, now: () => now,
+    countTransport: () => { throw new Error('private-sentinel'); },
+    transport: () => assert.fail('inference sent after count outage') });
+  assert.deepEqual(await provider.invoke('generation', { question: 'fixture' }, now + 10000), { cost: 0n, failed: true });
+});
+
+test('counting cannot extend the deadline or exceed the evaluation request budget', async () => {
+  let time = now;
+  const provider = createProvider({ price, now: () => time,
+    countTransport: async () => {
+      time += 10000;
+      return { status: 200, body: JSON.stringify({ object: 'response.input_tokens', input_tokens: 100 }) };
+    },
+    transport: () => assert.fail('inference sent after deadline') });
+  assert.deepEqual(await provider.invoke('generation', { question: 'fixture' }, now + 10000), { cost: 0n, failed: true });
+  const capped = createProvider({ price, now: () => now,
+    onRequest: () => { throw new Error('evaluation_call_budget'); },
+    countTransport: () => assert.fail('request cap bypassed'),
+    transport: () => assert.fail('inference cap bypassed') });
+  assert.deepEqual(await capped.invoke('generation', { question: 'fixture' }, now + 10000), { cost: 0n, failed: true });
+});
+
+test('real provider transport cannot opt out of exact counting', () => {
+  assert.throws(() => createProvider({ price, countTransport: null }), { message: 'provider_count_required' });
+});

@@ -6,6 +6,7 @@ import vocabulary from 'js-tiktoken/ranks/o200k_base';
 import { MODEL } from './config.js';
 
 const endpoint = new URL('https://api.openai.com/v1/responses');
+const countEndpoint = new URL('https://api.openai.com/v1/responses/input_tokens');
 const tokenizer = new Tiktoken(vocabulary);
 const maxBody = 1024 * 1024;
 const array = (items, maxItems) => ({ type: 'array', items, maxItems });
@@ -54,13 +55,13 @@ export function publicAddress(address) {
     !(a === 203 && b === 0 && c === 113);
 }
 
-async function send(body, key, signal) {
-  const addresses = await lookup(endpoint.hostname, { all: true, family: 4 });
+async function sendTo(destination, body, key, signal) {
+  const addresses = await lookup(destination.hostname, { all: true, family: 4 });
   signal.throwIfAborted();
   if (!addresses.length || addresses.some(item => !publicAddress(item.address))) throw new Error('provider_destination');
   const address = addresses[0].address;
   return new Promise((resolve, reject) => {
-    const req = httpsRequest(endpoint, {
+    const req = httpsRequest(destination, {
       method: 'POST', signal, agent: false, family: 4,
       lookup: (_hostname, options, callback) => options.all
         ? callback(null, [{ address, family: 4 }])
@@ -82,6 +83,14 @@ async function send(body, key, signal) {
   });
 }
 
+const send = (body, key, signal) => sendTo(endpoint, body, key, signal);
+const countInput = (body, key, signal) => sendTo(countEndpoint, body, key, signal);
+
+function countingRequest(request) {
+  const { model, instructions, input, tools, reasoning, text } = request;
+  return JSON.stringify({ model, instructions, input, tools, reasoning, text });
+}
+
 function matches(value, schema) {
   if (schema.enum) return schema.enum.includes(value);
   if (schema.type === 'array') return Array.isArray(value) && value.length <= schema.maxItems && value.every(item => matches(item, schema.items));
@@ -92,7 +101,9 @@ function matches(value, schema) {
     schema.required.every(key => Object.hasOwn(value, key) && matches(value[key], schema.properties[key]));
 }
 
-export function createProvider({ price, key, transport = send, now = Date.now, bounds }) {
+export function createProvider({ price, key, transport = send,
+  countTransport = transport === send ? countInput : null, onRequest = () => {}, now = Date.now, bounds }) {
+  if (transport === send && typeof countTransport !== 'function') throw new Error('provider_count_required');
   const stages = {};
   for (const [stage, ceiling] of Object.entries(price.stages)) {
     const { input, output } = bounds?.[stage] ?? ceiling;
@@ -111,9 +122,28 @@ export function createProvider({ price, key, transport = send, now = Date.now, b
       const limit = stages[stage];
       const ms = Math.min(stage === 'generation' ? 30_000 : 20_000, deadline - now() - 2000, price.expires - now());
       if (ms <= 0 || !fits(stage, input)) throw new Error('provider_bound');
+      const serialized = body(stage, input);
+      const signal = AbortSignal.timeout(ms);
+      if (countTransport) {
+        // Count the same immutable input/schema before inference. Local counting
+        // remains a conservative retrieval filter, not the financial authority.
+        try {
+          onRequest('count');
+          const counted = await countTransport(countingRequest(JSON.parse(serialized)), key, signal);
+          if (counted.status !== 200 || Buffer.byteLength(counted.body) > maxBody) throw new Error();
+          const value = JSON.parse(counted.body);
+          if (value.object !== 'response.input_tokens' || !Number.isSafeInteger(value.input_tokens) ||
+              value.input_tokens < 0 || value.input_tokens > limit.input || signal.aborted ||
+              now() >= deadline - 2000 || now() >= price.expires) throw new Error();
+        } catch {
+          // Inference has not been sent; its reserved charge is known to be zero.
+          return { cost: 0n, failed: true };
+        }
+      }
       let envelope;
       try {
-        const response = await transport(body(stage, input), key, AbortSignal.timeout(ms));
+        onRequest('inference');
+        const response = await transport(serialized, key, signal);
         if (response.status !== 200 || Buffer.byteLength(response.body) > maxBody) throw new Error();
         envelope = JSON.parse(response.body);
       } catch {
