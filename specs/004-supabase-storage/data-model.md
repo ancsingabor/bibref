@@ -78,7 +78,8 @@ consumed time is the charge minus that sum. Kept for two days.
 ### `rate_window`
 
 `bucket` (key), `used`, `expires_at`. A window starts with its first request and is never
-extended by later ones. Buckets contain only existing hashed network or browser identifiers.
+extended by later ones. Buckets contain hashed network
+identifiers or, for session creation, the anonymous browser owner ID, as today.
 
 ### `activity`
 
@@ -100,6 +101,7 @@ idle ──accept──> leased ──finish──> idle (revision + 1, record a
 |---|---|---|
 | Completed | New state | Unused time returned to the lease's day |
 | Failed or cancelled | Previous state | Unused time returned to the lease's day |
+| Failed or cancelled Python operation | Cleared; the run closes | Unused time returned to the lease's day |
 | Interrupted | Previous state | Full reservation stays charged |
 | Late result after expiry | Previous state | Refused; nothing returned |
 
@@ -113,6 +115,9 @@ created ──operations──> ended by visitor ──> deleted
                     ├──> failed or stopped ──> released, last outcome kept 60 seconds
                     └──> deadline passed ──> expired
 ```
+
+Saving a Python operation adds its output size to `run_bytes` in the same transaction. No new
+operation is accepted once the total reaches 2 MiB.
 
 If a run ends while an operation is active, the operation is cancelled first and the run
 stays until that operation is recorded or expires.

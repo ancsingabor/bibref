@@ -23,7 +23,7 @@ The maintainer's computer does not run containers, so these run on GitHub Action
 export TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/bibref_test_0123456789abcdef
 npm --prefix server ci
 npm --prefix server test
-node server/test/database-boundary.mjs
+node server/test/database-boundary.mjs   # uses its own database server
 python3 server/test/python-compat.py
 node server/test/usage-browser.mjs
 node server/test/python-runtime-browser.mjs

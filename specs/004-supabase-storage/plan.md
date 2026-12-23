@@ -138,16 +138,17 @@ server/README.md, server/PYTHON.md, server/engine.js (comment), docs/ideas/*.md
 ## Implementation order
 
 1. **Foundation**: test database guard, CI database, connection module, setup and undo
-   files, boundary checks.
+   files.
 2. **Terminal sessions** (Stories 1 and 2): sessions, history, reservations, limits, usage;
    then the two-instance race tests.
 3. **Failures** (Story 3): startup without storage, uncertain outcomes, recovery.
-4. **Python runs** (Story 5): linked private sessions.
-5. **Remove Redis** (Story 6): dependencies, local setup, CI and documentation.
-6. **Rollout** (Story 4 and SC-001, SC-007): the approval steps in
+4. **Separation** (Story 4): boundary checks and the cleanup job.
+5. **Python runs** (Story 5): linked private sessions.
+6. **Remove Redis** (Story 6): dependencies, local setup, CI and documentation.
+7. **Rollout** (SC-001, SC-007): the approval steps in
    [contracts/operations.md](contracts/operations.md).
 
-Redis stays in the branch until step 5, but nothing is deployed before all steps pass.
+Redis stays in the branch until step 6, but nothing is deployed before all steps pass.
 
 ## Requirement coverage
 
@@ -168,6 +169,8 @@ Redis stays in the branch until step 5, but nothing is deployed before all steps
 
 - CI uses standard PostgreSQL. Supabase's pooler, scheduled jobs and role limit can only be
   confirmed in the shared project, so they are explicit rollout checks.
+- CI runs the setup with an account limited like Supabase's `postgres`, not as a superuser.
+  Remaining differences would show in rollout step 2, before anything is deployed.
 - The existing test that moves the clock past midnight keeps working because the server
   supplies the time. Real clock differences between instances are limited by a check at
   connection time, not eliminated.

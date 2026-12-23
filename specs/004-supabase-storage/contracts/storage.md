@@ -10,7 +10,8 @@
 
 - No role can bypass row security, create roles or create databases.
 - The login has a 4-second statement limit, 2-second lock limit and 5-second limit for idle
-  transactions. Because these are defaults of the login, they apply through the pooler.
+  transactions. These are defaults of the login, so they should also apply through the
+  pooler; the preview check must confirm it.
 - Default execute rights for everyone are withdrawn from every function.
 - `anon`, `authenticated` and `service_role` get no rights. Row security is on for every
   table without any policy, as a second barrier.
@@ -49,6 +50,8 @@ Required behavior:
   server then records a failed outcome without a new state.
 - Limits come from server configuration as arguments, as today. The login is trusted to
   pass them; it cannot change stored counters any other way.
+- For Python runs, `command_finish` also adds the operation's output size to `run_bytes`. A
+  failed or cancelled operation closes the run and clears its state.
 - No function returns another owner's identifiers. `usage_read` returns totals only.
 
 ## JavaScript contract
