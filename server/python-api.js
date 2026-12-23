@@ -1,5 +1,6 @@
 import { ApiError } from './store.js';
 import { PythonStore } from './python-store.js';
+import { endStorageBudget } from './database.js';
 import { pythonOperation } from './python-operations.js';
 
 export function installPythonApi(app, { store, manifest, owner, ipHash, ensureId, runner, bin, cwd, pollMs, disconnectMs, log }) {
@@ -44,6 +45,7 @@ export function installPythonApi(app, { store, manifest, owner, ipHash, ensureId
     const send = event => { if (!res.destroyed && !res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`); };
     if (claim.status === 'recorded') { send({ type: 'recorded', record: claim.record }); return res.end(); }
     if (claim.status === 'running') { send({ type: 'running' }); return res.end(); }
+    endStorageBudget();
     const { session, job } = claim, controller = new AbortController();
     send({ type: 'accepted', requestId });
     let finished = false, polling = false, disconnectTimer, text = '', used = 0;

@@ -100,7 +100,8 @@ specs/004-supabase-storage/
 ├── quickstart.md
 ├── contracts/
 │   ├── storage.md       # Database functions and permissions
-│   └── operations.md    # Settings, setup, rollout and undo
+│   ├── operations.md    # Settings, setup, rollout and undo
+│   └── verification.md  # Agreed evidence, in short
 └── checklists/requirements.md
 ```
 

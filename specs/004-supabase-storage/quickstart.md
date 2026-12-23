@@ -21,6 +21,7 @@ The maintainer's computer does not run containers, so these run on GitHub Action
 
 ```sh
 export TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/bibref_test_0123456789abcdef
+export BOUNDARY_DATABASE_URL=postgres://postgres@127.0.0.1:55433/bibref_test_0123456789abcdef
 npm --prefix server ci
 npm --prefix server test
 node server/test/database-boundary.mjs   # uses its own database server
@@ -58,7 +59,7 @@ Rules behind these results are in [data-model.md](data-model.md) and
 git grep -nwiE 'redis|upstash|KV_REST[A-Z_]*|REDIS_URL' -- . ':!specs' ':!.agents'
 ```
 
-Expected: no result. The excluded `.agents` match is an example inside an unmodified Spec Kit
+Expected: only the constitution's historical sentence. The excluded `.agents` match is an example inside an unmodified Spec Kit
 file.
 
 ## Deployed site

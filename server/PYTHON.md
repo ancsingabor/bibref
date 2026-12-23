@@ -14,8 +14,8 @@ docker compose run --rm --service-ports -e BIBREF_PYTHON_ENABLED=1 web
 ```
 
 Stop an existing `web` container first if it already occupies port 8090. The
-compose Redis dependency remains local. Alternatively, the isolated acceptance
-server below uses port 8091 and its own Redis namespace.
+compose database remains local. Alternatively, the isolated acceptance
+server below uses port 8091 and its own test namespace.
 
 Open Python, choose an example or edit the default names exercise, and press Run
 or Ctrl/Cmd+Enter. Stop terminates the worker and cancels any native operation.
@@ -59,7 +59,7 @@ different internal Latin encoding. Unsupported book letters produce an error.
   code can consume its own tab's CPU/memory and access permitted browser-worker
   facilities. No browser memory-isolation guarantee is made. There is no sharing
   link, automatic script execution or package installation feature.
-- Private Redis run sessions occupy a separate namespace from terminal sessions
+- Private run sessions occupy a separate namespace from terminal sessions
   and count against storage capacity. Creation atomically checks source ownership,
   revision, engine version and idleness, then clones its state. One Python run is
   allowed per source session. Native calls run sequentially through the existing
@@ -78,7 +78,7 @@ different internal Latin encoding. Unsupported book letters produce an error.
   changing Python/JavaScript. Local script-size/stdout/device limits protect normal
   UI use, rather than acting as server authorization controls.
 - Stop terminates the worker, aborts the request and asks the server to end the
-  run. Active native work is cancelled through Redis polling; dropped streams
+  run. Active native work is cancelled through storage polling; dropped streams
   get the existing ten-second grace period. Expiry is absolute, with cleanup
   grace. Failures retain a 60-second outcome receipt but discard clipboard state.
   Explicit completion discards the private session. Incomplete cleanup expires.
@@ -107,7 +107,8 @@ and valid identifiers. Endpoints exist only when the feature flag is enabled.
 
 ## Verification and release
 
-With local Redis on port 6380:
+With a disposable local database and `TEST_DATABASE_URL` as described in
+[the server documentation](README.md#local-development):
 
 ```sh
 npm --prefix server ci
@@ -119,8 +120,8 @@ node server/test/python-runtime-browser.mjs
 ```
 
 For full native acceptance, build `Dockerfile.vercel` as `bibref-python-test` and
-run `test/python-local-server.mjs` inside it, with `TEST_REDIS_URL` pointing to
-local Redis. Bind only localhost port 8091. This test entrypoint creates an isolated
+run `test/python-local-server.mjs` inside it, with `TEST_DATABASE_URL` pointing to
+that database. Bind only localhost port 8091. This test entrypoint creates an isolated
 test namespace and refuses Vercel environments. Then run:
 
 ```sh
@@ -130,7 +131,7 @@ BIBREF_WEB_URL=http://127.0.0.1:8091/ node server/test/cancel-browser.mjs
 ```
 
 Reports/screenshots go to ignored `server/test-results`. Tests use scoped keys,
-never flush Redis, and do not use production credentials. The compatibility test
+never delete other data, and do not use production credentials. The compatibility test
 compares 21 wrapper return contracts/types against the original wrapper using a
 deterministic engine transcript; full browser acceptance additionally checks live
 native results. The runtime bridge is tested in Chromium, Firefox and WebKit.

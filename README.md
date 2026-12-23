@@ -8,7 +8,7 @@ The canonical base/default branch is `feat/server-web-vercel`; new fork PRs targ
 here as a standalone experiment, with no planned upstream merge.
 
 The browser provides the terminal and diagrams. Node.js/Express runs the native
-C++ engine in a Vercel container, and Upstash Redis stores resumable sessions.
+C++ engine in a Vercel container, and Supabase PostgreSQL stores resumable sessions.
 See [server setup, deployment and limits](server/README.md) and the
 [optional browser Python workspace](server/PYTHON.md), disabled by default until
 its release checks and an authorized preview have passed.

@@ -46,7 +46,7 @@ Rules:
 |---|---|
 | `space`, `session_id`, `revision` | Key; removed with the session |
 | `request_id` | Unique within the session |
-| `command` | Compared when a request is repeated |
+| `command` | Compared when a request is repeated; kept as JSON text |
 | `body` | Complete record shown to the visitor, as text |
 
 Rules:

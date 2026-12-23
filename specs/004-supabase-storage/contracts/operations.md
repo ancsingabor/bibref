@@ -7,6 +7,8 @@
 | `BIBREF_DATABASE_URL` | Server only | Login address for `bibref_server_login` |
 | `BIBREF_NAMESPACE` | Server, optional | Session space, as today |
 | `TEST_DATABASE_URL` | Tests only | Disposable database |
+| `BOUNDARY_DATABASE_URL` | Boundary check only | Disposable database on its own server |
+| `LOCAL_DATABASE_URL` | Local setup only | Database `bibref_local` |
 
 - On Vercel, `BIBREF_DATABASE_URL` is a secret for preview and production. The connection
   always verifies the certificate and hostname.
@@ -19,7 +21,8 @@
 ## Test database guard
 
 Tests and `server/db/local.js` refuse to run unless all of these hold. The first two are
-checked before connecting, the third before changing anything:
+checked before connecting, the third before changing anything. These databases are reachable
+only locally and need no password:
 
 1. The host is `localhost` or `127.0.0.1`. The Compose host `postgres` is accepted only for
    the database `bibref_local`.

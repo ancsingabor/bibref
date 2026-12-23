@@ -1,24 +1,40 @@
 name: server
 on:
+  # On-demand run without a pull request: git push origin HEAD:ci/<name>
+  push:
+    branches: ['ci/**']
   pull_request:
     paths:
       - 'server/**'
+      - 'compose.yaml'
       - 'Dockerfile.vercel'
       - '.github/workflows/server.yml'
 permissions:
   contents: read
 concurrency:
-  group: server-${{ github.event.pull_request.number }}
+  group: server-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+# The databases are disposable, exist only during a run and hold test data only. They
+# accept connections without a password; the tests refuse any other kind of database.
 jobs:
-  browser-python:
+  storage:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     services:
-      redis:
-        image: redis:7-alpine
-        ports: ['6380:6379']
-        options: --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 2s --health-retries 10
+      postgres:
+        image: postgres:17-alpine
+        ports: ['127.0.0.1:55432:5432']
+        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: bibref_test_0123456789abcdef }
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 3s --health-timeout 2s --health-retries 20
+      # Roles belong to a whole server, so the boundary check has its own.
+      boundary:
+        image: postgres:17-alpine
+        ports: ['127.0.0.1:55433:5432']
+        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: bibref_test_0123456789abcdef }
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 3s --health-timeout 2s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres@127.0.0.1:55432/bibref_test_0123456789abcdef
+      BOUNDARY_DATABASE_URL: postgres://postgres@127.0.0.1:55433/bibref_test_0123456789abcdef
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,17 +45,47 @@ jobs:
       - run: npm --prefix server ci
       - run: node server/vendor.js
       - run: npm --prefix server test
+      - name: Border with other applications
+        run: node server/test/database-boundary.mjs
+        if: ${{ !cancelled() }}
       - run: python3 server/test/python-compat.py
+        if: ${{ !cancelled() }}
       - run: npm --prefix server audit --omit=dev
+        if: ${{ !cancelled() }}
       - run: node server/node_modules/playwright/cli.js install --with-deps chromium firefox webkit
       - run: node server/test/usage-browser.mjs
+        if: ${{ !cancelled() }}
       - run: node server/test/python-runtime-browser.mjs
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-storage-results
+          path: server/test-results/
+  browser-python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        ports: ['127.0.0.1:55432:5432']
+        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: bibref_test_0123456789abcdef }
+        options: --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 3s --health-timeout 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm --prefix server ci
+      - run: node server/node_modules/playwright/cli.js install --with-deps chromium
       - run: docker build -f Dockerfile.vercel -t bibref-python-test .
       - name: Start isolated native acceptance server
         run: |
-          docker run -d --name bibref-python-acceptance --network host --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -e PORT=8091 -e TEST_REDIS_URL=redis://127.0.0.1:6380 bibref-python-test node /app/server/test/python-local-server.mjs
+          docker run -d --name bibref-python-acceptance --network host --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -e PORT=8091 -e TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/bibref_test_0123456789abcdef bibref-python-test node /app/server/test/python-local-server.mjs
           for attempt in $(seq 1 40); do curl -fsS http://127.0.0.1:8091/api/health && exit 0; sleep 1; done
-          exit 1
+          docker logs bibref-python-acceptance; exit 1
       - run: node server/test/python-browser.mjs
       - name: Verify existing terminal and native cancellation with fresh test quotas
         env:
@@ -49,8 +95,24 @@ jobs:
           for attempt in $(seq 1 40); do curl -fsS http://127.0.0.1:8091/api/health && break; sleep 1; done
           node server/test/browser.mjs
           node server/test/cancel-browser.mjs
+          node server/test/deployment-check.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: server-browser-results
           path: server/test-results/
+  # The documented local start, from a clean checkout and without any account.
+  local-start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker compose up --build -d
+      - run: node server/test/restart-check.mjs save
+      - run: docker compose down && docker compose up -d
+      - run: node server/test/restart-check.mjs verify
+      - run: docker compose logs --no-color --tail 50
+        if: failure()

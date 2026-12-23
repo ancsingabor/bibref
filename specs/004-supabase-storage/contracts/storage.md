@@ -21,7 +21,8 @@
 
 ## Server functions
 
-Each call is one transaction. Expected refusals are returned as a code, not raised as
+Each call is one transaction. A few internal helper functions exist too; the server login
+cannot execute them. Expected refusals are returned as a code, not raised as
 errors. Any raised error means storage is unavailable.
 
 | Function | Used for | Refusal codes |
