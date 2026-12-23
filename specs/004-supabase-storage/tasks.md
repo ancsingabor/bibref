@@ -142,7 +142,7 @@ documentation.
 ## Phase 9: Verification and rollout
 
 - [X] T043 Extend `server/test/deployment-check.mjs` to open one session 20 times after a warm-up and require at least 19 openings within 2 seconds (SC-007). Make it delete its session even after a failure.
-- [ ] T044 Run the full workflow on GitHub Actions for the final commit, review the diff for credentials and private details, and confirm in `specs/004-supabase-storage/quickstart.md` that every scenario has a result.
+- [X] T044 Run the full workflow on GitHub Actions for the final commit, review the diff for credentials and private details, and confirm in `specs/004-supabase-storage/quickstart.md` that every scenario has a result.
 - [ ] T045 **Approval.** Run the SpecGuard review step: present the exact final checks and their conditions, and get the maintainer's decision on one attempt. Keep the record private and note the decision date in `specs/004-supabase-storage/contracts/verification.md`.
 - [ ] T046 Run the approved attempt once with the mandatory SpecGuard verify step and assess it. Stop on every outcome, without repair or repetition. Record only a summary in `specs/004-supabase-storage/contracts/verification.md`.
 - [ ] T047 **Approval.** Open the pull request to `feat/server-web-vercel` and, after the maintainer's review, merge it. Confirm that the merged commit contains the security update and no `server/qa/` files (FR-029).

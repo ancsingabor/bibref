@@ -50,6 +50,10 @@ browser checks against it, as today.
 | Setup applied twice, then undone | Stand-in application and its history unchanged |
 | Test pointed at another database | Refuses before changing anything |
 
+Development result, 2026-12-23: every scenario above passed on GitHub Actions with a disposable
+PostgreSQL 17, the real native engine and all six modules. This is not the final acceptance
+run. Supabase itself, its pooler and its scheduler are checked only at rollout.
+
 Rules behind these results are in [data-model.md](data-model.md) and
 [contracts/storage.md](contracts/storage.md).
 
