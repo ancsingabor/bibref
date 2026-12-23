@@ -20,7 +20,7 @@ async function fixture(t, runner = async ({ state }) => ({ ok: true, state: { ..
   const db = await faultyDatabase(), healthy = testStore({ commandMs: 5000, requestRate: 1000 });
   const store = new Store(connectDatabase({ BIBREF_DATABASE_URL: db.url }), { ...healthy.config, prefix: healthy.prefix, global: healthy.global });
   const starts = [], logs = [];
-  const app = createApp({ store, manifest: { engineVersion: 'v1', vocabulary: [], modules: [] }, secret: 'x'.repeat(48),
+  const app = createApp({ store, manifest: { engineVersion: 'v1', vocabulary: [], modules: ['HunRUF'] }, secret: 'x'.repeat(48),
     pollMs: 20, disconnectMs: 20, log: line => logs.push(line), runner: (...args) => { starts.push(args[0].command); return runner(...args); } });
   const server = app.listen(0, '127.0.0.1'); await new Promise(r => server.on('listening', r));
   t.after(async () => { server.closeAllConnections(); await new Promise(r => server.close(r)); await store.run.close(); await db.close(); });
@@ -52,12 +52,17 @@ test('refused connections: a clear error, no start, recovery without restart', a
   assert.equal(done.type, 'completed'); assert.equal(f.starts.length, 1);
 });
 
-test('no answer: the error arrives within 10 seconds', async t => {
-  const f = await fixture(t);
-  f.db.fault = 'silent';
-  const started = performance.now();
-  await unavailable(await f.submit());
-  assert.ok(performance.now() - started < 10000); assert.deepEqual(f.starts, []);
+test('errors arrive within 10 seconds', { concurrency: true }, async t => {
+  const cases = { 'no answer at all': 'silent', 'every call is slow': { call: '*', lose: 'nothing', delay: 2500 } };
+  await Promise.all(Object.entries(cases).map(([name, fault]) => t.test(name, async t => {
+    const f = await fixture(t);
+    f.db.fault = fault;
+    // This route needs five storage calls before its command could start.
+    const started = performance.now(), path = fault === 'silent' ? 'commands' : 'context';
+    const response = path === 'commands' ? await f.submit() : await f.request(`${f.root}/context`, 'POST', { book: 'Isaiah', verse: '7:14' });
+    assert.ok(performance.now() - started < 10000);
+    await unavailable(response); assert.deepEqual(f.starts, []);
+  })));
 });
 
 test('slow calls before an answer share one time allowance', async t => {
