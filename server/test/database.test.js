@@ -51,7 +51,7 @@ test('connection settings require verified encryption except for a local databas
   for (const query of ['sslmode=disable', 'sslmode=no-verify', 'ssl=0', 'sslrootcert=/x', 'host=127.0.0.1', 'uselibpqcompat=true']) {
     assert.equal(options(`postgres://u:p@pooler.example.com/db?${query}`), null);
   }
-  for (const address of [undefined, '', 'x', 'redis://localhost', 'postgres://pooler.example.com/db', 'postgres://u:%zz@pooler.example.com/db']) {
+  for (const address of [undefined, '', 'x', 'mysql://localhost', 'postgres://pooler.example.com/db', 'postgres://u:%zz@pooler.example.com/db']) {
     assert.equal(options(address), null);
   }
 });
