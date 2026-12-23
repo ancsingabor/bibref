@@ -10,4 +10,7 @@
 - Stopping rule: one final run after separate approval, then one assessment. Every outcome
   stops, without repair or repetition.
 
-Final attempt: not approved or run yet.
+Final attempt: approved and run once on 2026-12-23 for commit `d009e41`. All three checks passed:
+a fresh complete workflow run, the search for Redis and the release content check. Assessment:
+ready for rollout, with no blockers. Accepted: the `net` exception and one historical sentence
+about Redis in the constitution. The rollout gaps above are still open.
