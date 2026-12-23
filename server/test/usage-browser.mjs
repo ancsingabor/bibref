@@ -1,14 +1,15 @@
-// Real HTTP app + isolated local Redis; a deterministic runner avoids native/corpus requirements.
+// Real HTTP app + isolated local database; a deterministic runner avoids native/corpus requirements.
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
-import { connectStore, initialState } from '../store.js';
+import { initialState } from '../store.js';
+import { Store } from '../store.js';
+import { connectDatabase } from '../database.js';
+import { testStore, faultyDatabase, closeDatabase } from './support/database.js';
 import { createApp } from '../app.js';
 
-const ns = `test:usage-browser:${randomUUID()}`;
-const store = await connectStore({ REDIS_URL: process.env.TEST_REDIS_URL || 'redis://127.0.0.1:6380' },
-  { prefix: ns, global: `${ns}:limits`, concurrency: 1, commandMs: 1000, dailyMs: 600000, requestRate: 1000 });
+const store = testStore({ concurrency: 1, commandMs: 1000, dailyMs: 600000, requestRate: 1000 });
 let unavailable = false;
 const readUsage = store.usage.bind(store);
 store.usage = (...args) => { if (unavailable) throw new Error('Storage unavailable'); return readUsage(...args); };
@@ -106,9 +107,26 @@ try {
   assert.match(await page.locator('.terminal-output').innerText(), /Try again at .*\(local time\)/);
   assert.deepEqual(errors, []);
   await context.close();
-  console.log('Usage browser checks passed: keyboard disclosure, multi-tab activity, idle expiry behavior, reservations, outcome refresh, unavailable/stale recovery, desktop/mobile layout.');
+
+  // Real outage: storage is unreachable from the start, then returns.
+  const database = await faultyDatabase(); database.fault = 'refuse';
+  const outageStore = new Store(connectDatabase({ BIBREF_DATABASE_URL: database.url }), testStore({ requestRate: 1000 }).config);
+  const outage = createApp({ store: outageStore, manifest: { version: 'test', engineVersion: 'test', vocabulary: [], modules: [] },
+    secret: 'local-browser-test-secret-'.repeat(3), log: () => {} }).listen(0, '127.0.0.1');
+  await new Promise(resolve => outage.on('listening', resolve));
+  try {
+    const visitor = await browser.newPage(), address = `http://127.0.0.1:${outage.address().port}/`;
+    await visitor.goto(address);
+    await visitor.locator('#status').getByText('Unavailable: Session storage is unavailable.').waitFor();
+    assert.ok(await visitor.locator('#shared-usage summary').isVisible(), 'the page itself loads');
+    database.fault = null;
+    await visitor.reload();
+    await visitor.waitForFunction(() => document.querySelector('#status').textContent === 'Connected');
+    await visitor.close();
+  } finally { outage.closeAllConnections(); await new Promise(resolve => outage.close(resolve)); await outageStore.run.close(); await database.close(); }
+  console.log('Usage browser checks passed: keyboard disclosure, multi-tab activity, idle expiry behavior, reservations, outcome refresh, unavailable/stale recovery, storage outage and recovery, desktop/mobile layout.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
-  await store.run.close();
+  await closeDatabase();
 }

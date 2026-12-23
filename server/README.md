@@ -23,21 +23,26 @@ From the repository root:
 docker compose up --build -d
 ```
 
-Open http://localhost:8090/. Compose uses real local Redis with a persistent
+Open http://localhost:8090/. Compose uses a local PostgreSQL with a persistent
 volume, a development-only cookie key, and a read-only application container.
 Use `docker compose down` to stop it; `docker compose down -v` also removes the
 local session data.
 
-For tests, run a disposable local Redis on port 6380, then:
+For tests, use a disposable local PostgreSQL 17 without a password requirement:
 
 ```sh
+docker run -d --name bibref-test -p 127.0.0.1:55432:5432 -e POSTGRES_HOST_AUTH_METHOD=trust \
+  -e POSTGRES_DB=bibref_test_0123456789abcdef postgres:17-alpine
+export TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/bibref_test_0123456789abcdef
 npm --prefix server ci
 npm --prefix server test
 node server/node_modules/playwright/cli.js install chromium
 node server/test/browser.mjs
 ```
 
-Set `TEST_REDIS_URL` for another local Redis. Browser acceptance defaults to
+Tests refuse any database that is not local, is not named `bibref_test_` plus 16
+hexadecimal characters, or holds anything other than bibref. The same checks run on
+GitHub Actions for pull requests and for branches named `ci/<name>`. Browser acceptance defaults to
 port 8090; set `BIBREF_WEB_URL` for a deployment. Screenshots and JSON results
 are written beneath `server/test-results` (ignored by Git). Keep browser test
 runs below the public rate limits; the suite performs fewer than 30 commands.
@@ -49,10 +54,8 @@ uses `Dockerfile.vercel`, Frankfurt (`fra1`), Standard memory and an 800-second
 project function timeout. The supervisor stops execution after 720 seconds,
 including process startup. Vercel's container runtime is currently beta.
 
-Upstash was provisioned through Marketplace with plan `free`, region `fra1`,
-`autoUpgrade=false`, `eviction=false`, and `prodPack=false`. No paid Redis upgrade
-is automatic. Marketplace injects `KV_REST_API_URL` and `KV_REST_API_TOKEN` into
-the backend. `BIBREF_COOKIE_SECRET` is a server-only random secret set separately
+`BIBREF_DATABASE_URL` is the server-only address of the [database](#database) login.
+`BIBREF_COOKIE_SECRET` is a server-only random secret set separately
 for development, preview and production. Preview deployments stay protected by Vercel authentication; production is public.
 Never put credentials in public assets,
 Docker layers, committed files or command-line arguments.
@@ -68,9 +71,59 @@ vercel promote PRODUCTION_DEPLOYMENT_URL --scope ancsingabors-projects
 
 Sessions are namespaced by `VERCEL_ENV`; global admission and usage limits are
 shared across preview and production. Development/testing can use separate
-namespaces; tests use unique keys and never flush the database. Changing the
+namespaces; tests use unique keys and never delete other data. Changing the
 native binary or module inputs changes the engine manifest hash. Existing
 incompatible sessions remain readable but cannot execute new commands.
+
+## Database
+
+Sessions, history, reservations and limits live in Supabase PostgreSQL, in a schema named
+`bibref`. The project also serves unrelated applications, so the server signs in as
+`bibref_server_login`, which may only call bibref's own functions. It cannot read tables,
+change the structure or use more than 10 connections in total. Supabase opens its internal
+`net` schema to every login; this server never uses it.
+
+### Setup
+
+The maintainer runs these files in Supabase's SQL editor. Each may be repeated, and none
+touches other schemas or the shared migration history.
+
+1. `db/001-storage.sql` creates the roles, schema and functions.
+2. `ALTER ROLE bibref_server_login PASSWORD '...'` sets a long random password. Enter it only
+   in the SQL editor and never save the query.
+3. `db/schedule.sql` removes expired data every six hours. It needs `pg_cron`.
+4. Copy the address of the shared pooler in transaction mode from Supabase's Connect dialog.
+   Replace its user `postgres` with `bibref_server_login`, keeping the part after the dot.
+   Store it in Vercel as the secret `BIBREF_DATABASE_URL`.
+
+Connections are always encrypted and verified with Supabase's public root certificate in
+`certs/supabase-root-2021.crt`. It comes from Supabase's official download, expires on
+2031-04-26 and has the SHA-256 fingerprint
+`80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA`.
+Addresses with options such as `sslmode` are refused.
+
+### Undo
+
+To stop access, run `ALTER ROLE bibref_server_login NOLOGIN;` and wait for open connections to
+end. To remove everything, including all sessions, then run `db/schedule.undo.sql` and
+`db/001-storage.undo.sql`. The undo stops without changes if anything outside bibref depends
+on it.
+
+### Outages
+
+If the database is missing, unreachable or set up for another server version, the page still
+loads and requests that need storage return `storage_unavailable` (HTTP 503) within 10
+seconds. The server recovers without a restart. It never repeats a call whose answer was
+lost: a command does not start without confirmed admission, and a result that could not be
+confirmed is not reported as success. Such a session may stay busy for up to 12 minutes and
+30 seconds, after which it records an interruption.
+
+### After a restore of the Supabase project
+
+Expired sessions stay unusable. Deleted sessions may reappear until they expire. Run
+`select bibref.cleanup();`, check the login, its connection limit and the `bibref-cleanup`
+job, then run `test/deployment-check.mjs`. Supabase's backups may keep deleted sessions for
+their normal retention period.
 
 ## API and execution semantics
 
@@ -97,7 +150,7 @@ grant access. Each tab keeps its own session ID; this browser's recent-session
 list contains identifiers only. No accounts or cross-device sharing are included.
 
 The bridge restores clipboards and settings in an isolated native process.
-The subprocess receives no Redis/cookie/Vercel credentials and has a 512 MiB
+The subprocess receives no database/cookie/Vercel credentials and has a 512 MiB
 address-space limit. Fingerprint analysis rejects non-a-z clipboard contents
 in the hosted interface instead of indexing native arrays out of bounds.
 Only a successful command can commit changed clipboard/settings state, guarded by a revision and
@@ -118,7 +171,7 @@ Resource defaults:
   cookies cannot bypass the IP cap. Both session buckets are checked atomically;
   a browser-limit rejection does not consume network session allowance.
 - Rate-limit errors identify the action/browser-or-network scope and return
-  Redis-TTL-based `Retry-After`, `retryAfter` (seconds), and `retryAt` (Unix
+  the remaining window as `Retry-After`, `retryAfter` (seconds), and `retryAt` (Unix
   milliseconds). The browser shows the retry time in its local timezone. These
   per-browser/IP windows are separate from the shared UTC execution allowance.
 - 64 KiB command input, 256 KiB per clipboard, 2 MiB command output.
@@ -132,8 +185,8 @@ Resource defaults:
   disconnected clients are cancelled after a ten-second grace period.
 
 Rate controls and admission bound useful execution, not total monetary spending
-or all incoming internet traffic. Free Redis stops at its provider limits;
-Vercel CPU, memory, bandwidth and builds still consume the team's allowance.
+or all incoming internet traffic. The database shares
+its project's limits; Vercel CPU, memory, bandwidth and builds still consume the team's allowance.
 Logs contain status, error category and duration, not commands, verses or clipboards.
 Do not use team-wide auto-pause settings to protect this project at the expense
 of unrelated applications. A project-scoped Vercel rule, "bibref resource usage
@@ -152,7 +205,7 @@ requested and within technical limits; no corpus download endpoint exists.
 
 ## Acceptance results (2026-10-13)
 
-The native Docker build and six-module smoke tests passed. Automated API, Redis
+The native Docker build and six-module smoke tests passed. Automated API, storage
 and subprocess tests cover ownership, revisions, deduplication, concurrency,
 cancellation, stale leases, budget admission, expiry, quotas, malformed output,
 crashes and deadlines. The five archive validation tests remain passing.
@@ -244,14 +297,13 @@ rejection after refunds or the daily reset.
 Activity requires visible pointer, keyboard or command interaction. A separate
 anonymous localStorage UUID deduplicates tabs (with a per-tab fallback if storage
 is blocked); Web Locks serialize reports where supported. Reports are throttled
-to once per minute per browser, and idle tabs never renew activity. Redis keeps
-only anonymous timestamp records from the last 15 minutes, prunes on reads/writes,
-expires the collection after 16 minutes without reports, and caps it at the most
-recent 10,000 browsers. Counts are approximate browsers, never people, accounts,
+to once per minute per browser, and idle tabs never renew activity. The database
+keeps anonymous timestamps, counts those from the last 15 minutes, keeps at most the
+most recent 10,000 browsers and removes old ones on new activity or scheduled cleanup. Counts are approximate browsers, never people, accounts,
 sessions or IP addresses. This identifier grants no session access.
 
 Run `node server/test/usage-browser.mjs` for focused Chromium acceptance against
-an ephemeral local HTTP app and isolated local Redis namespace. Its deterministic
+an ephemeral local HTTP app and isolated local test database. Its deterministic
 runner tests the UI/API flow without requiring native corpus installation; it
 does not enable the Python workspace. Screenshots go to `server/test-results/`.
 
@@ -264,7 +316,7 @@ questions, not demonstrated application defects. No runtime remediation is inclu
 
 | Group | Gap and observation | Positive controls | Limits |
 | --- | --- | --- | --- |
-| G1: HTTP ownership, 40 cases | Ten terminal/context/enabled-Python route families each exercise owning, other valid, missing and malformed cookies. Denials assert 404, no protected response fields/IDs, no extra runner invocation, and unchanged saved session/run, lease and cancellation state. | Fresh owner read/delete/submit/receipt/context/create/operate/cancel/end cases; cancellation/end use controlled paused leases. | Synthetic local owners and Redis fixtures; rate accounting, cookie renewal and TTL renewal are outside protected-state comparisons. A paused lease is not proof of OS process cancellation. |
+| G1: HTTP ownership, 40 cases | Ten terminal/context/enabled-Python route families each exercise owning, other valid, missing and malformed cookies. Denials assert 404, no protected response fields/IDs, no extra runner invocation, and unchanged saved session/run, lease and cancellation state. | Fresh owner read/delete/submit/receipt/context/create/operate/cancel/end cases; cancellation/end use controlled paused leases. | Synthetic local owners and database fixtures; rate accounting, cookie renewal and TTL renewal are outside protected-state comparisons. A paused lease is not proof of OS process cancellation. |
 | G2: cookies/origin/input, B01–B24 | Signed expired and tampered cookies, origin/type/parser boundaries, IDs/revisions/NUL, multibyte byte limits, cookie attributes, context validation, sanitized storage failure. Rejections assert no extra runner call or protected-state change. | Valid origin/JSON, exact byte limit, valid command after rejection, local and simulated secure issuance. | Finite inputs, not exhaustive fuzzing; header simulation does not prove browser cookie enforcement or production proxy configuration. |
 | G3: native adapter, N01–N11 | Actual executeNative with controlled subprocess writes/errors checks framing and error categories; hosted failures retain clipboard/settings, record failure receipts, advance revision and release active work. | Valid split/coalesced output and terminal result. | OS read chunk boundaries are nondeterministic. Fixtures use memoryLimit=false; no claim about Linux prlimit enforcement, real module corpus or native numerical correctness. Duplicate terminal/schema/metadata completion questions receive bounded source review rather than invented rejection rules. |
 

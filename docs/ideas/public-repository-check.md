@@ -17,10 +17,10 @@ credential check, not a guarantee that every possible secret can be detected.
 - Docker and Vercel context exclusions omit local environment files, .git,
   .vercel, provider-installed agent skills, dependencies and generated test files.
 - The native child process receives an explicit environment allowlist and does
-  not inherit Redis, cookie or deployment credentials; backend tests cover this.
+  not inherit database, cookie or deployment credentials; backend tests cover this.
 - compose.yaml includes an explicitly development-only cookie key for local use.
   Hosted secrets must continue to be supplied through Vercel environments.
-- Server session data and transcripts live in Redis, not the repository.
+- Server session data and transcripts live in the database, not the repository.
 - Original upstream attribution and module notices remain in place.
 
 Production deployment is separate from Git pushes. Do not add environment files,

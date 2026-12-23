@@ -32,7 +32,7 @@ elif c=='wait':
  print(json.dumps({'type':'output','kind':'text','text':str(os.getpid())}),flush=True)
  time.sleep(100)
 else:
- print(json.dumps({'type':'output','kind':'text','text':('LEAK' if os.environ.get('BIBREF_COOKIE_SECRET') or os.environ.get('KV_REST_API_TOKEN') else 'OK')}),flush=True)
+ print(json.dumps({'type':'output','kind':'text','text':('LEAK' if os.environ.get('BIBREF_COOKIE_SECRET') or os.environ.get('BIBREF_DATABASE_URL') else 'OK')}),flush=True)
  print(json.dumps({'type':'result','ok':True,'state':r['state'],'closed':False}),flush=True)
 `, { mode: 0o755 });
 after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -76,10 +76,10 @@ test('deadline and cancellation terminate the process group', async () => {
 
 test('native subprocess never inherits service credentials', async () => {
   process.env.BIBREF_COOKIE_SECRET = 'must-not-reach-child';
-  process.env.KV_REST_API_TOKEN = 'must-not-reach-child';
+  process.env.BIBREF_DATABASE_URL = 'must-not-reach-child';
   const output = [];
   try {
     await run('ok', {onEvent: e => output.push(e.text)});
     assert.deepEqual(output, ['OK']);
-  } finally { delete process.env.BIBREF_COOKIE_SECRET; delete process.env.KV_REST_API_TOKEN; }
+  } finally { delete process.env.BIBREF_COOKIE_SECRET; delete process.env.BIBREF_DATABASE_URL; }
 });

@@ -5,7 +5,7 @@ export function executeNative({ command, state, metadata = false }, { bin, cwd, 
   return new Promise((resolve, reject) => {
     const args = memoryLimit ? ['--as=536870912', '--stack=16777216', '--', bin, '--json'] : ['--json'];
     const child = spawn(memoryLimit ? '/usr/bin/prlimit' : bin, args, { cwd, detached: true, stdio: ['pipe', 'pipe', 'ignore'],
-      // The native parser must never inherit Redis, cookie, or Vercel credentials.
+      // The native parser must never inherit database, cookie, or Vercel credentials.
       env: { PATH: '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME || cwd,
         SWORD_PATH: process.env.SWORD_PATH || `${cwd}/.sword`, LANG: 'C.UTF-8' } });
     let buffered = '', bytes = 0, result, error, settled = false;

@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { ApiError, initialState } from './store.js';
 import { executeNative } from './engine.js';
+import { withStorageBudget, endStorageBudget } from './database.js';
 import { installPythonApi } from './python-api.js';
 import { installContextApi } from './context-api.js';
 
@@ -73,6 +74,7 @@ export function createApp({ store, manifest, secret, bin, cwd, runner = executeN
     }
     next();
   });
+  app.use('/api', (req, res, next) => withStorageBudget(next));
   app.use('/api', async (req, res, next) => {
     try { await store.rate(ipHash(req), 'requests'); next(); }
     catch (e) { next(e); }
@@ -127,6 +129,7 @@ export function createApp({ store, manifest, secret, bin, cwd, runner = executeN
     const send = (event) => { if (!res.destroyed && !res.writableEnded) res.write(`data: ${JSON.stringify(event)}\n\n`); };
     if (claim.status === 'recorded') { send({ type: 'recorded', record: claim.record, revision: claim.revision }); return res.end(); }
     if (claim.status === 'running') { send({ type: 'running', active: publicJob(claim.active) }); return res.end(); }
+    endStorageBudget(); // Admission is confirmed; polling and saving have their own limits.
     const { session, job } = claim;
     send({ type: 'accepted', ...publicJob(job) });
     const controller = new AbortController();
