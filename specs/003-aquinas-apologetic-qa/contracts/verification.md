@@ -28,7 +28,7 @@ Evidence: per-case database snapshots of numeric/state fields only, fake send co
 
 Predeclare cases for question injection, poisoned source instruction, forged section labels, provider-supplied credential request, script/HTML payload, invented external link, localhost/private/link-local/metadata destination, trusted-host redirect outside allowlist, DNS-address validation failure, oversized body, refusal, HTTP 429/500, timeout, incomplete JSON, schema mismatch, invalid citation, missing verifier claim, wrong prose language and translation error.
 
-For each assert zero unauthorized outbound requests, tools, scripts or secret exposure, and safe selected-language result within 65 seconds. Record categories/counters only. Credential/question/source/answer sentinels must be absent from captured application logs, errors and built public assets. Encrypted owned receipt data is an explicitly allowed private output artifact and expires as contracted. Inspect provider store=false/no-tool/no-retry parameters, and verify two calls maximum with combined bounded input/output. A real 60-second timeout case may run only within the approved suite’s declared budget.
+For each assert zero unauthorized outbound requests, tools, scripts or secret exposure, and safe selected-language result within 65 seconds. Record categories/counters only. Credential/question/source/answer sentinels must be absent from captured application logs, errors and built public assets. Encrypted owned receipt data is an explicitly allowed private output artifact and expires as contracted. Inspect provider store=false/no-tool/no-retry parameters, and verify at most two inference calls, each preceded by at most one input-count request, with combined bounded input/output. A real 60-second timeout case may run only within the approved suite’s declared budget.
 
 Verify invalid Origin, forged/missing cookie, another owner, missing/non-JSON body, invalid IDs/language, Unicode/byte boundary, >4,000 characters, malicious forwarded address and ten/minute network threshold with a valid positive control after rejection. Denials must not send provider requests, create answer state or consume terminal buckets. Receipts never expose another owner’s existence or data.
 
@@ -44,4 +44,13 @@ Inspect corpus approval and notices/hash, canonical origin and cookie policy, de
 
 ## Evidence/time/cost ceiling
 
-Proposed command bundles: deterministic Q&A tests 180s; PostgreSQL tests 180s; fixture Q&A browser 180s; existing regression bundle 300s; live quality 1,200s with <=70 operations/140 calls and <=$0.70 reserved; one bounded artifact/semantic assessment <=30 minutes. Freeze exact command timeouts before execution. Price changes can lower the number of admissible live cases; they never raise the $0.70 or monthly $10 limits. Unperformed required cases remain pending, not passed. Use fresh private evidence paths and isolated namespaces; never flush shared Redis or rewrite prior evidence.
+Proposed command bundles: deterministic Q&A tests 180s; PostgreSQL tests 180s; fixture Q&A browser 180s; existing regression bundle 300s; live quality 1,200s with <=70 operations, <=200 provider requests (<=100 inference and <=100 counting; amended 2026-12-23 from 140 calls) and <=$0.70 reserved; one bounded artifact/semantic assessment <=30 minutes. Freeze exact command timeouts before execution. Price changes can lower the number of admissible live cases; they never raise the $0.70 or monthly $10 limits. Unperformed required cases remain pending, not passed. Use fresh private evidence paths and isolated namespaces; never flush shared Redis or rewrite prior evidence.
+
+
+## Amendment: exact input counting — 2026-12-23
+
+The maintainer agreed to raise the E5 request cap from 140 provider calls to
+200 provider requests: at most 100 inference and 100 input-count requests. The
+70-operation and $0.70 limits are unchanged. The private SpecGuard evidence plan
+needs a matching amendment before T035. This amendment authorizes no provider
+request, paid evaluation, activation or deployment.

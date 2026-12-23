@@ -86,7 +86,7 @@ T009 was reopened for the selected Gutenberg edition and is complete for the pri
 
 ## Phase 7: Polish and cross-cutting concerns
 
-- [X] T029 [P] Implement the opt-in runner in `server/test/qa-live.mjs` using frozen private cases, the same ledger, <=70 operations, <=140 provider calls and <=$0.70 reserved. Keep it outside default discovery.
+- [X] T029 [P] Implement the opt-in runner in `server/test/qa-live.mjs` using frozen private cases, the same ledger, <=70 operations, <=140 provider calls and <=$0.70 reserved (request cap amended 2026-12-23; see below). Keep it outside default discovery.
 - [X] T030 [P] Document receipt, backup, provider retention and reconciliation procedures in `server/README.md`. Record evidence requirements for rights, canonical HTTPS, durable commits, restore fencing and provider bounds in `specs/003-aquinas-apologetic-qa/quickstart.md`.
 - [X] T031 Prepare the concrete private SpecGuard review selection using `specs/003-aquinas-apologetic-qa/contracts/verification.md`. Obtain approval of the exact selection, including commands, fixtures, environment and any paid provider use. Record a separate explicit decision authorizing execution of that selection for one attempt.
 - [X] T032 Dispatch mandatory SpecGuard verify for the approved selection, using `specs/003-aquinas-apologetic-qa/quickstart.md` and the frozen private evidence plan. Record one bounded assessment and stop on every outcome. Missing required evidence blocks activation. Deployment requires explicit authorization.
@@ -120,3 +120,12 @@ T031–T032 record completed review/execution activities, not acceptance. The fi
 - [ ] T035 Review the exact remaining selection and obtain explicit additional-attempt authority with fresh private paths and an agreed additional-attempt budget; perform only that bounded selection and assessment, stopping on every outcome.
 - [ ] T036 Establish operational activation evidence: corpus serving rights, canonical origin/proxy, shared durable ledger and restore fencing, provider retention/credentials, and receipt/backup retention. Keep actual identifiers, secrets and private records outside the public repository.
 - [ ] T037 Compare all required evidence with the preserved agreed criteria and record the maintainer’s actual acceptance decision. Missing/adverse evidence blocks closure; deployment/activation require separate authorization.
+
+
+## Amendment: exact input counting — 2026-12-23
+
+The maintainer agreed to raise the E5 request cap from 140 provider calls to
+200 provider requests: at most 100 inference and 100 input-count requests. The
+70-operation and $0.70 limits are unchanged. The private SpecGuard evidence plan
+needs a matching amendment before T035. This amendment authorizes no provider
+request, paid evaluation, activation or deployment.

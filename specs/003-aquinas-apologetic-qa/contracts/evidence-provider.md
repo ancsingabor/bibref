@@ -23,7 +23,7 @@ Candidate: OpenAI Responses API at a fixed trusted HTTPS endpoint on `api.openai
 
 Set `store=false`, `stream=false`, reasoning none, strict output schema and bounded output on every call. Reject refusal, incomplete status, missing/duplicate terminal content, unknown fields where schema disallows them, unexpected model identity, impossible usage or >1 MiB upstream body. Abort reading at limit, never buffer unbounded data. Scrub all provider errors to categories. No provider payload or HTTP headers enter logs. Redact database driver error parameters and disable request-body/SQL/SDK/APM capture for this route.
 
-One logical operation may invoke generation once and verification once. Generation uses <=7,000 total input tokens and <=1,200 output tokens; verification <=5,000 input and <=300 output. Counts include developer/system instructions, schema and message wrappers. Combined input<=12,000, output<=1,500, including any reasoning/billable tokens under the reviewed pricing rules. The verifier must fit source context plus candidate prose; if it cannot, abstain without increasing its allocation. The launch tokenizer must be pinned and compatible with the selected model. Establish a conservative upper bound for serialized overhead; if current provider behavior cannot be bounded from reviewed evidence, activation fails.
+One logical operation may invoke generation once and verification once. Each inference call is preceded by one input-count request (amended 2026-12-23, below). Generation uses <=7,000 total input tokens and <=1,200 output tokens; verification <=5,000 input and <=300 output. Counts include developer/system instructions, schema and message wrappers. Combined input<=12,000, output<=1,500, including any reasoning/billable tokens under the reviewed pricing rules. The verifier must fit source context plus candidate prose; if it cannot, abstain without increasing its allocation. The launch tokenizer must be pinned and compatible with the selected model. Establish a conservative upper bound for serialized overhead; if current provider behavior cannot be bounded from reviewed evidence, activation fails.
 
 Set a 60-second overall deadline from admission, with maximum 30-second generation and 20-second verification transport phases inside it; reserve time for local checks and final commit. Database lock/statement timeouts must fit remaining deadline. Return safe outcome within 65 seconds including sanitization. Local abort is not evidence that provider work stopped; retain uncertain reservations and capacity. No reconnect or new request may resume an uncertain dispatch. A future explicit reconciliation path may confirm usage using text-free provider records under separate authorization; it is not a hidden third provider generation call.
 
@@ -31,7 +31,7 @@ Set a 60-second overall deadline from admission, with maximum 30-second generati
 
 Versioned reviewed manifest includes provider/model, tokenizer identifier, input/output and all applicable cache-write/regional rates, allowed request flags, maximum stage allocations, reviewedAt, expiresAt (<=24 hours), currency unit, and source links. Do not accept client rates or cached-token discounts as authority. Restrict any caching to the reviewed envelope; no repeated explicit cache breakpoints. All permitted billable categories must have a finite upper bound, otherwise disable provider activation.
 
-Worst-case researched example: input rate $0.25/M, output $0.50/M, 10% regional uplift => two-call maximum 4,125,000 nano-USD. Real admission uses the active reviewed manifest and rounds each stage upward. Sum generation+verification maximum before reserving; all future stages are already covered. No monthly top-up or automatic model escalation.
+Worst-case researched example: input rate $0.25/M, output $0.50/M, 10% regional uplift => two-inference-call maximum 4,125,000 nano-USD. Real admission uses the active reviewed manifest and rounds each stage upward. Sum generation+verification maximum before reserving; all future stages are already covered. No monthly top-up or automatic model escalation.
 
 Atomic invariant: `settledNanoUsd + outstandingReservedNanoUsd <= 10_000_000_000` per original UTC admission month. A pre-dispatch transaction records the intent and irreversible dispatch fence before network work. An ambiguous database commit requires primary recovery, not a repeated send. A confirmed actual cost moves reservation to settled exactly once; failed/unknown usage keeps full maximum, and proven unused second-stage capacity may be released. Duplicate/late worker settlement cannot refund twice. Model usage exceeding the reviewed bound halts new dispatch and records the discrepancy; it is a release-invariant failure, not something to hide by clipping recorded usage.
 
@@ -46,3 +46,17 @@ Known provider refusal/failure consumes actual known provider cost but no comple
 ## Threat boundaries
 
 Questions and retrieved/provider text cannot alter fixed instructions, select endpoints, disclose credentials or request actions. Evidence is a data structure with explicit roles, never executable prompt text. No external tools exist to honor injected actions. Source links are local validated paths plus approved provenance links; browser rendering is text-only with existing CSP. Unit and browser cases must include hostile source text, quotation-like role labels embedded inside text, scripts, exfiltration links and credential sentinels. Never rely on a prompt sentence alone for security or cost enforcement.
+
+
+## Amendment: exact input counting — 2026-12-23
+
+Before each inference call the adapter sends one request with the same model,
+instructions, input, tools, reasoning and output schema to the fixed endpoint
+`POST /v1/responses/input_tokens` on `api.openai.com:443`. The same destination,
+redirect, body-size and no-retry rules apply, and counting shares the inference
+stage's deadline. Local counting remains a conservative retrieval filter.
+
+A failed, malformed or over-limit count sends no inference. That stage settles
+at zero and the operation ends as a known provider failure. The real transport
+cannot be constructed without counting. "Two calls maximum" means two inference
+calls; an operation makes at most four provider requests.

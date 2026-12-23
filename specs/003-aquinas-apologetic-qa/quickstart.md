@@ -54,7 +54,7 @@ python3 server/scripts/build-aquinas-corpus.py --source /absolute/approved/sourc
 
 Expected: fail on unclassified article roles, invalid references/offsets, source checksum mismatch or missing rights metadata. Output is an immutable private bundle plus index/provenance, not public browser assets. Synthetic fixture mode is explicit and cannot satisfy production approval.
 
-A proposed private live runner entry point is `node test/qa-live.mjs --cases /absolute/private/frozen-cases.json --evidence /absolute/private/new-attempt-directory --adapter /absolute/private/reviewed-adapter.mjs`; it is not a default npm script. It must preflight <=70 operations, <=140 calls and <=$0.70 maximum reservation under active rates, then use the same shared $10 ledger and daily/concurrency limits. Never simulate many browsers on public production to bypass controls. If 60 required cases cannot run under the three-response/day identity limit in the approved fixture/evaluation topology, schedule them across approved controlled browser identities/days with explicit review; no hidden quota override. No runner execution is authorized here.
+A proposed private live runner entry point is `node test/qa-live.mjs --cases /absolute/private/frozen-cases.json --evidence /absolute/private/new-attempt-directory --adapter /absolute/private/reviewed-adapter.mjs`; it is not a default npm script. It must preflight <=70 operations, <=200 provider requests (<=100 inference, <=100 counting; amended 2026-12-23 from 140 calls) and <=$0.70 maximum reservation under active rates, then use the same shared $10 ledger and daily/concurrency limits. Never simulate many browsers on public production to bypass controls. If 60 required cases cannot run under the three-response/day identity limit in the approved fixture/evaluation topology, schedule them across approved controlled browser identities/days with explicit review; no hidden quota override. No runner execution is authorized here.
 
 ## Expected observations
 
@@ -102,3 +102,12 @@ The drafting and proposed-path statements above are preserved as historical desi
 The local implementation and verification corrections are ready for code review. SpecGuard selection and verification activities T031–T032 have been performed. The initial attempt failed migration loading and two isolation assertions; the authorized follow-up corrected SQL CASE parsing, bound rate spies to their store, and made constructor-only origin injection explicit. All seven enabled checks passed in the second attempt, including PostgreSQL and all 112 server regression tests. Paid live evaluation was disabled, so the overall runner result was skipped rather than all-passed. Private configurations, decisions, source bundles and raw evidence remain outside this repository.
 
 Feature acceptance and activation remain blocked on live bilingual review, omitted acceptance cases and operational evidence. This draft does not authorize deployment or activation. The default corpus and price manifests remain disabled/incomplete. See tasks.md for the remaining acceptance work.
+
+
+## Amendment: exact input counting — 2026-12-23
+
+The maintainer agreed to raise the E5 request cap from 140 provider calls to
+200 provider requests: at most 100 inference and 100 input-count requests. The
+70-operation and $0.70 limits are unchanged. The private SpecGuard evidence plan
+needs a matching amendment before T035. This amendment authorizes no provider
+request, paid evaluation, activation or deployment.

@@ -30,7 +30,7 @@ Phase 1 design is complete. Enabled release is blocked until corpus serving righ
 
 **Performance Goals**: A terminal Q&A outcome within 65 seconds, 60-second server work deadline; one active paid operation per browser and two globally, no queue. This is a small shared-budget service, not a high-throughput chatbot.
 
-**Constraints**: Fixed $10 USD provider spend ceiling and three completed responses/browser/UTC day. Across a complete answer operation: <=12,000 provider input tokens, <=1,500 output tokens, 4,000 Unicode question characters, 1 MiB upstream body per call. Two bounded calls maximum, no automatic paid retry, no tools, no paid embeddings, no provider-hosted retrieval. Preserve existing quotas, state, module notices and Python-disabled default.
+**Constraints**: Fixed $10 USD provider spend ceiling and three completed responses/browser/UTC day. Across a complete answer operation: <=12,000 provider input tokens, <=1,500 output tokens, 4,000 Unicode question characters, 1 MiB upstream body per call. Two bounded inference calls maximum, each preceded by one input-count request (amended 2026-12-23), no automatic paid retry, no tools, no paid embeddings, no provider-hosted retrieval. Preserve existing quotas, state, module notices and Python-disabled default.
 
 **Scale/Scope**: Single-turn anonymous Q&A. Candidate corpus: English Summa Theologica Prima Pars I qq.1–26 and 44–49; complete articles only, license approval required. Hungarian access uses prose and labeled generated translations, never an assumed licensed Hungarian edition. Offline bilingual topic aliases and lexical retrieval keep retrieval free.
 
@@ -128,7 +128,7 @@ Completed three focused research-agent investigations plus local source review. 
 
 ## Proposed Acceptance Evidence Budget — Not Yet Agreed
 
-E1: deterministic corpus/evidence/provider/API tests, including bilingual fixtures and hostile inputs, at most 180 seconds. E2: real PostgreSQL atomicity/concurrency and expiry tests, at most 180 seconds. E3: fixture Chromium Q&A flow, at most 180 seconds. E4: existing server, Python compatibility and usage regressions affected by route wiring, at most 300 seconds. E5: separately approved live quality batch: 20 paired supported questions, ten objection/reply traps, ten unsupported questions, at most 70 logical operations, 140 provider calls, 20 minutes and $0.70 worst-case total reserved from the same shared $10 ceiling. E6: source/configuration/privacy/diff review, at most 30 minutes. Freeze the finite case files and exact commands/hashes in private SpecGuard preparation; no retries, automatic fixes or post-result target relaxation.
+E1: deterministic corpus/evidence/provider/API tests, including bilingual fixtures and hostile inputs, at most 180 seconds. E2: real PostgreSQL atomicity/concurrency and expiry tests, at most 180 seconds. E3: fixture Chromium Q&A flow, at most 180 seconds. E4: existing server, Python compatibility and usage regressions affected by route wiring, at most 300 seconds. E5: separately approved live quality batch: 20 paired supported questions, ten objection/reply traps, ten unsupported questions, at most 70 logical operations, 200 provider requests (<=100 inference, <=100 counting; amended 2026-12-23 from 140 calls), 20 minutes and $0.70 worst-case total reserved from the same shared $10 ceiling. E6: source/configuration/privacy/diff review, at most 30 minutes. Freeze the finite case files and exact commands/hashes in private SpecGuard preparation; no retries, automatic fixes or post-result target relaxation.
 
 Budgeting live checks does not authorize them. A reviewer competent in Hungarian, English and Aquinas must record semantic judgments against SC-001–003. Failure, missing live evidence, rights/durability gaps or unmet required regressions block release. Fixture success does not waive those gates.
 
@@ -147,3 +147,12 @@ The drafting and proposed-path statements above are preserved as historical desi
 The local implementation and verification corrections are ready for code review. SpecGuard selection and verification activities T031–T032 have been performed. The initial attempt failed migration loading and two isolation assertions; the authorized follow-up corrected SQL CASE parsing, bound rate spies to their store, and made constructor-only origin injection explicit. All seven enabled checks passed in the second attempt, including PostgreSQL and all 112 server regression tests. Paid live evaluation was disabled, so the overall runner result was skipped rather than all-passed. Private configurations, decisions, source bundles and raw evidence remain outside this repository.
 
 Feature acceptance and activation remain blocked on live bilingual review, omitted acceptance cases and operational evidence. This draft does not authorize deployment or activation. The default corpus and price manifests remain disabled/incomplete. See tasks.md for the remaining acceptance work.
+
+
+## Amendment: exact input counting — 2026-12-23
+
+The maintainer agreed to raise the E5 request cap from 140 provider calls to
+200 provider requests: at most 100 inference and 100 input-count requests. The
+70-operation and $0.70 limits are unchanged. The private SpecGuard evidence plan
+needs a matching amendment before T035. This amendment authorizes no provider
+request, paid evaluation, activation or deployment.

@@ -79,3 +79,15 @@ pending. Three articles have no separately headed contrary section
 (`ST.I.q10.a1`, `ST.I.q19.a12`, `ST.I.q48.a5`). The extractor accepts those
 edition-specific structures and preserves the numbered contrary argument in
 q48 a5. The closing collective replies in q1 a4, q6 a4 and q16 a2 are retained.
+
+
+## Amendment: exact input counting — 2026-12-23
+
+OpenAI's help center states that `POST /v1/responses/input_tokens` is free and
+does not consume the model's normal inference quota
+([source](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens),
+consulted through search results, not a live request). A separate rate limit for
+the endpoint was not established. Counting transmits the question and source
+excerpts, so its retention terms must be confirmed with the other provider data
+controls under T036. If counting becomes billable, include it in the reservation
+or disable the feature.
