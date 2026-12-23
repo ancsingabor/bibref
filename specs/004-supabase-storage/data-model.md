@@ -134,6 +134,6 @@ the rows above.
 
 ## Cleanup
 
-Every run, in small batches: interrupt expired leases, delete expired sessions with their
+Every run, up to a million rows per table: interrupt expired leases, delete expired sessions with their
 records, then expired rate windows, activity older than 15 minutes and usage days older
 than two days. Rows locked by a visitor are skipped until the next run.

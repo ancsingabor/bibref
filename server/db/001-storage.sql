@@ -504,11 +504,12 @@ begin
 end $$;
 
 ---------------------------------------------------------------------------------------
--- Scheduled cleanup. Not executable by the server login.
+-- Scheduled cleanup. Not executable by the server login. The batch size only bounds one run;
+-- it is far above what rate limits allow to accumulate between runs.
 ---------------------------------------------------------------------------------------
 
 create or replace function bibref.cleanup(
-  p_now bigint default floor(extract(epoch from clock_timestamp()) * 1000)::bigint, p_batch integer default 10000)
+  p_now bigint default floor(extract(epoch from clock_timestamp()) * 1000)::bigint, p_batch integer default 1000000)
 returns json language plpgsql security definer set search_path = '' as $$
 declare
   s record;

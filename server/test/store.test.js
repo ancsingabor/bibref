@@ -240,10 +240,12 @@ test('cleanup records interruptions, removes only expired rows and skips rows in
   await store.rate('new', 'sessions', 'ip');
   await admin('insert into bibref.activity values ($1, $2, $3), ($1, $4, $5)', [store.global, 'old', Date.now() - 900001, 'new', Date.now()]);
   await admin(`insert into bibref.usage_day values ($1, current_date - 5, 1)`, [store.global]);
+  await admin(`insert into bibref.rate_window select $1 || i, 1, 1 from generate_series(1, 30000) i`, [`${store.global}:flood:`]);
   await change(store, gone.id, 'expires_at = 1'); await change(store, busy.id, 'expires_at = 1');
   await holding('select 1 from bibref.session where id = $1 for update', [busy.id], cleanup);
   const count = async (table, where, value) => Number((await admin(`select count(*) from bibref.${table} where ${where} = $1`, [value]))[0].count);
   assert.equal(await count('session', 'id', gone.id), 0); assert.equal(await count('session', 'id', busy.id), 1, 'a row in use waits');
+  assert.equal(Number((await admin('select count(*) from bibref.rate_window where starts_with(bucket, $1)', [`${store.global}:flood:`]))[0].count), 0, 'one run clears a flood');
   await cleanup();
   assert.equal(await count('session', 'id', busy.id), 0);
   assert.equal(await count('lease', 'session_id', session.id), 0);
