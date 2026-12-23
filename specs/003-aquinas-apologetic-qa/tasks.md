@@ -115,7 +115,7 @@ Start with US1 as a fixture-only MVP, then demonstrate accounting and hostile-in
 
 T031–T032 record completed review/execution activities, not acceptance. The first bounded attempt failed; the explicitly authorized additional attempt passed all seven enabled local checks with paid E5 disabled/skipped. Both attempts and their decisions/assessments are retained privately. No release criteria have been waived.
 
-- [ ] T033 Reconcile the agreed acceptance inventory against implemented cases and complete missing accounting/expiry/crash/quota, hostile-input and browser recovery/limit cases. Keep real PostgreSQL and paid checks outside default discovery.
+- [X] T033 Reconcile the agreed acceptance inventory against implemented cases and complete missing accounting/expiry/crash/quota, hostile-input and browser recovery/limit cases. Keep real PostgreSQL and paid checks outside default discovery.
 - [ ] T034 Prepare the private live-evaluation prerequisites: authorized corpus use, frozen bounded cases and reviewed adapter, provider/token/pricing envelope within the agreed $0.70 cap, controlled identities and competent Hungarian/English Aquinas reviewer. Do not execute provider calls during preparation.
 - [ ] T035 Review the exact remaining selection and obtain explicit additional-attempt authority with fresh private paths and an agreed additional-attempt budget; perform only that bounded selection and assessment, stopping on every outcome.
 - [ ] T036 Establish operational activation evidence: corpus serving rights, canonical origin/proxy, shared durable ledger and restore fencing, provider retention/credentials, and receipt/backup retention. Keep actual identifiers, secrets and private records outside the public repository.
@@ -129,3 +129,9 @@ The maintainer agreed to raise the E5 request cap from 140 provider calls to
 70-operation and $0.70 limits are unchanged. The private SpecGuard evidence plan
 needs a matching amendment before T035. This amendment authorizes no provider
 request, paid evaluation, activation or deployment.
+
+T033 was completed on 2026-12-23. The case map and its limits are in
+[contracts/verification.md](contracts/verification.md). Development runs on
+GitHub Actions passed at `c9d4f49`: 22 PostgreSQL scenarios, 12 Chromium
+scenarios, 180 server tests and the existing browser, container and terminal
+checks. These are not acceptance evidence; T034–T037 remain open.
