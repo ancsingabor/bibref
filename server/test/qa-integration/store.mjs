@@ -17,6 +17,7 @@ export async function checkDuplicateAdmission(first, second, request, stages) {
 const previousMonth = "(date_trunc('month',now() AT TIME ZONE 'UTC')-interval '1 month')::date";
 const currentMonth = "date_trunc('month',now() AT TIME ZONE 'UTC')::date";
 const cheap = { generation: { input: 1, output: 1, maximumCost: 5n }, verification: { input: 1, output: 1, maximumCost: 5n } };
+const declined = { status: 'abstained' };
 const answered = { status: 'answered', fixture: 'answer' };
 const newRequest = (change = {}) => ({ id: randomUUID(), browser: randomUUID(), binding: 'fixture', language: 'hu',
   expires: Date.now() + 900000, ...change });
@@ -26,7 +27,8 @@ const newRequest = (change = {}) => ({ id: randomUUID(), browser: randomUUID(), 
 const scenarios = {
   async 'runtime role cannot bypass the transaction entry points'({ secondary }) {
     for (const sql of ['UPDATE qa.control SET enabled=false', 'SELECT * FROM qa.receipt',
-      'INSERT INTO qa.month_ledger(month,epoch) VALUES(now(),1)', 'SELECT qa.reconcile(gen_random_uuid())']) {
+      'INSERT INTO qa.month_ledger(month,epoch) VALUES(now(),1)', 'SELECT qa.reconcile(gen_random_uuid())',
+      'SELECT * FROM qa.withheld_reasons', 'SELECT reason FROM qa.operation']) {
       await assert.rejects(secondary.query(sql), { code: '42501' }, sql);
     }
   },
@@ -61,7 +63,7 @@ const scenarios = {
       assert.equal(admitted.length, 1);
       assert.ok(results.filter(item => !item.fence).every(item => item.code === 'request_conflict'));
       assert.equal((await state.control()).active_count, 1);
-      const finished = await first.finish(admitted[0], { status: 'abstained' });
+      const finished = await first.finish(admitted[0], declined, 'empty_draft');
       assert.equal(finished.allowance.remaining, 3 - answer);
     }
     const denied = await second.admit(newRequest({ browser }), cheap);
@@ -123,7 +125,7 @@ const scenarios = {
     const operation = await first.admit(newRequest(), cheap);
     await first.confirm(operation, 'generation', await first.dispatch(operation, 'generation'), 4n);
     assert.equal((await first.finish(operation, answered)).status, 'uncertain', 'an answer needs verification');
-    const results = await Promise.all([first, second].map(item => item.finish(operation, { status: 'abstained' })));
+    const results = await Promise.all([first, second].map(item => item.finish(operation, declined, 'empty_draft')));
     assert.deepEqual(results.map(item => item.status).sort(), ['abstained', 'uncertain']);
     assert.deepEqual(await state.money(), { reserved: 0n, settled: 4n });
     assert.deepEqual(await state.day(operation), { completed: 1, reserved: 0 });
@@ -141,9 +143,44 @@ const scenarios = {
     assert.deepEqual(await state.money(), { reserved: 0n, settled: 3n });
   },
 
+  async 'every allowed result and reason is stored once with unchanged settlement'({ primary, first, second, state }) {
+    const reasons = ['no_matching_source', 'size_limit', 'empty_draft', 'invalid_citation', 'failed_verification'];
+    for (const [payload, reason, completed] of [...reasons.map(value => [declined, value, 1]),
+      [{ status: 'failed' }, undefined, 0], [{ status: 'failed' }, 'size_limit', 0]]) {
+      const request = newRequest();
+      const operation = await first.admit(request, cheap);
+      await first.confirm(operation, 'generation', await first.dispatch(operation, 'generation'), 1n);
+      const finished = await second.finish(operation, payload, reason);
+      assert.deepEqual([finished.status, finished.allowance.remaining], [payload.status, 3 - completed]);
+      assert.deepEqual(await state.day(operation), { completed, reserved: 0 });
+      const { rows: [row] } = await primary.query('SELECT reason FROM qa.operation WHERE id=$1', [operation.id]);
+      assert.equal(row.reason, reason ?? null);
+      const replayed = await second.receipt(request);
+      assert.deepEqual(Object.keys(replayed).sort(), ['allowance', 'status'], 'a receipt never contains the reason');
+    }
+    assert.deepEqual(await state.money(), { reserved: 0n, settled: 7n });
+    const { rows } = await primary.query('SELECT * FROM qa.withheld_reasons ORDER BY reason');
+    assert.deepEqual(rows.map(row => [row.language, row.reason, row.total]),
+      [...reasons].sort().map(value => ['hu', value, value === 'size_limit' ? '2' : '1']));
+    assert.deepEqual(Object.keys(rows[0]), ['day', 'language', 'reason', 'total']);
+  },
+
+  async 'an invalid result and reason is refused and changes nothing'({ first, state }) {
+    const operation = await first.admit(newRequest(), cheap);
+    for (const stage of ['generation', 'verification']) await first.confirm(operation, stage, await first.dispatch(operation, stage), 1n);
+    for (const [payload, reason] of [[answered, 'size_limit'], [declined], [declined, 'provider_failure'], [declined, 'question text'],
+      [{ status: 'failed' }, 'empty_draft'], [{ status: 'failed' }, 'provider_failure']]) {
+      assert.equal((await first.finish(operation, payload, reason)).status, 'uncertain', payload.status + ' ' + reason);
+      assert.equal(await state.count('receipt'), 0);
+      assert.deepEqual(await state.money(), { reserved: 10n, settled: 0n });
+    }
+    assert.equal((await first.finish(operation, answered)).status, 'answered');
+    assert.equal(await state.count('withheld_reasons'), 0);
+  },
+
   async 'an oversized receipt is not published or settled'({ first, state }) {
     const operation = await first.admit(newRequest(), cheap);
-    assert.equal((await first.finish(operation, { status: 'abstained', text: 'x'.repeat(65536) })).status, 'uncertain');
+    assert.equal((await first.finish(operation, { status: 'abstained', text: 'x'.repeat(65536) }, 'empty_draft')).status, 'uncertain');
     assert.equal(await state.count('receipt'), 0);
     assert.deepEqual(await state.money(), { reserved: 10n, settled: 0n });
   },
@@ -259,17 +296,17 @@ const scenarios = {
     await primary.query('UPDATE qa.browser_day SET day=day-1');
     await primary.query(`UPDATE qa.operation SET day=day-1,month=${previousMonth}`);
     assert.equal(await first.confirm(operation, 'generation', token, 2n), true);
-    assert.equal((await first.finish(operation, { status: 'abstained' })).status, 'abstained');
+    assert.equal((await first.finish(operation, declined, 'empty_draft')).status, 'abstained');
     const { rows } = await primary.query('SELECT reserved,settled FROM qa.month_ledger ORDER BY month');
     assert.deepEqual(rows, [{ reserved: '0', settled: '2' }, { reserved: '0', settled: '0' }]);
     const next = await first.admit(newRequest({ browser: operation.browser }), cheap);
-    assert.equal((await first.finish(next, { status: 'abstained' })).allowance.remaining, 2, 'yesterday does not consume today');
+    assert.equal((await first.finish(next, declined, 'empty_draft')).allowance.remaining, 2, 'yesterday does not consume today');
   },
 
   async 'expired receipts are unreadable, cleaned up and never re-admitted'({ primary, first, second, state }) {
     const request = newRequest();
     const operation = await first.admit(request, cheap);
-    await first.finish(operation, { status: 'abstained' });
+    await first.finish(operation, declined, 'empty_draft');
     await primary.query("UPDATE qa.operation SET expires_at=now()-interval '1 second'");
     await primary.query("UPDATE qa.receipt SET expires_at=now()-interval '1 second'");
     assert.equal((await second.receipt(request)).code, 'request_expired', 'expiry applies before cleanup');
@@ -326,6 +363,35 @@ const scenarios = {
   },
 };
 
+// Before 003-reasons.sql a finished question has a receipt and no reason.
+async function checkUpgrade({ primary, secondary, createLedger, migrate }) {
+  const config = { epoch: randomUUID(), corpusVersion: 'fixture', origin: 'https://fixture.invalid',
+    price: { version: 'fixture', expires: Date.now() + 180000, maximumCost: 10n, model: 'fixture' },
+    keys: { receipt: { version: 1, bytes: Buffer.alloc(32, 3) } } };
+  await primary.query(`INSERT INTO qa.control(id,enabled,epoch,schema_version,canonical_origin,corpus_version,price_version)
+    VALUES (1,true,$1,1,$2,$3,$4)`, [config.epoch, config.origin, config.corpusVersion, config.price.version]);
+  await primary.query(`INSERT INTO qa.month_ledger(month,epoch,ceiling) VALUES(${currentMonth},$1,1000)`, [config.epoch]);
+  const ledger = createLedger(secondary, config);
+  const oldLedger = createLedger({ query: (sql, args) => sql.includes('runtime_finish')
+    ? secondary.query('SELECT qa.runtime_finish($1,$2,$3,$4,$5,$6) result', args.slice(0, 6)) : secondary.query(sql, args) }, config);
+  const saved = { status: 'abstained', fixture: 'saved before the upgrade' };
+  const old = newRequest();
+  assert.equal((await oldLedger.finish(await oldLedger.admit(old, cheap), saved)).status, 'abstained');
+  const open = await ledger.admit(newRequest(), cheap);
+  await assert.rejects(ledger.finish(open, declined, 'empty_draft'), { message: 'accounting_unavailable' }, 'a new server needs the new schema');
+  await migrate('003-reasons.sql');
+  const { fixture, status } = await ledger.receipt(old);
+  assert.deepEqual({ status, fixture }, saved);
+  assert.equal((await ledger.finish(open, declined, 'empty_draft')).status, 'abstained');
+  const { rows } = await primary.query('SELECT schema_version FROM qa.control');
+  assert.deepEqual(rows, [{ schema_version: 2 }]);
+  const { rows: totals } = await primary.query('SELECT reason,total FROM qa.withheld_reasons');
+  assert.deepEqual(totals, [{ reason: 'empty_draft', total: '1' }], 'an older result keeps no reason');
+  await assert.rejects(oldLedger.finish(open, saved), { message: 'accounting_unavailable' }, 'the old function is gone');
+  await assert.rejects(primary.query('UPDATE qa.control SET schema_version=1'), { code: '23514' });
+  await primary.query('TRUNCATE qa.receipt,qa.dispatch,qa.operation,qa.browser_day,qa.month_ledger,qa.control');
+}
+
 // The primary commits the call, but its acknowledgment never arrives.
 const lostAcknowledgment = pool => ({ async query(sql, parameters) {
   await pool.query(sql, parameters);
@@ -344,10 +410,11 @@ async function runIntegration() {
   try {
     const { rows: [existing] } = await primary.query("SELECT to_regnamespace('qa') AS schema");
     if (existing.schema) throw new Error('Fixture database must be empty');
-    for (const migration of ['001-qa.sql', '002-runtime.sql']) {
-      const ddl = await readFile(new URL('../../qa/migrations/' + migration, import.meta.url), 'utf8');
-      await primary.query(ddl);
-    }
+    const migrate = async migration =>
+      primary.query(await readFile(new URL('../../qa/migrations/' + migration, import.meta.url), 'utf8'));
+    await migrate('001-qa.sql');
+    await migrate('002-runtime.sql');
+    await checkUpgrade({ primary, secondary, createLedger, migrate });
     assert.equal((await secondary.query('SELECT count(*) FROM qa.runtime_control()')).rows[0].count, '0');
     let failed = 0;
     for (const [name, scenario] of Object.entries(scenarios)) {
@@ -359,7 +426,7 @@ async function runIntegration() {
       await primary.query(`TRUNCATE qa.receipt,qa.dispatch,qa.operation,qa.browser_day,
         qa.month_ledger,qa.network_window,qa.control`);
       await primary.query(`INSERT INTO qa.control(id,enabled,epoch,schema_version,canonical_origin,corpus_version,price_version)
-        VALUES (1,true,$1,1,$2,$3,$4)`, [config.epoch, config.origin, config.corpusVersion, config.price.version]);
+        VALUES (1,true,$1,2,$2,$3,$4)`, [config.epoch, config.origin, config.corpusVersion, config.price.version]);
       await primary.query(`INSERT INTO qa.month_ledger(month,epoch,ceiling) VALUES(${currentMonth},$1,1000)`, [config.epoch]);
       const ledger = (change = {}, pool = secondary) => createLedger(pool, { ...config, ...change });
       const state = {

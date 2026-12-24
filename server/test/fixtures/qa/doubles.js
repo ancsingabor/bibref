@@ -47,7 +47,8 @@ export function fixtureLedger(clock) {
     dispatch: (_operation, stage) => stage,
     confirm: () => true,
     uncertain(operation) { operation.result = { requestId: operation.id, status: 'uncertain', retryAfter: 2 }; },
-    finish(operation, payload) {
+    finish(operation, payload, reason) {
+      operation.reason = reason;
       const completed = (counts.get(operation.key) ?? 0) + (payload.status === 'failed' ? 0 : 1);
       counts.set(operation.key, completed);
       operation.result = { ...payload, allowance: { remaining: 3 - completed, resetAt: new Date(clock.now() + 86400000).toISOString() } };

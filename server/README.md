@@ -369,8 +369,9 @@ Restore into a disabled epoch, compare durable external records against restored
 financial data, and establish that acknowledged reservations and settlements
 survived before enabling. A local HTTP timeout alone cannot free paid capacity.
 
-Apply `server/qa/migrations/001-qa.sql` and `002-runtime.sql` as a dedicated
-migration owner. Keep that owner credential outside the app. Grant the hosted
+Apply `server/qa/migrations/001-qa.sql`, `002-runtime.sql` and `003-reasons.sql`
+in this order as a dedicated migration owner. The Control row uses schema version
+2; Q&A stays disabled when the server expects another version. Keep that owner credential outside the app. Grant the hosted
 login membership in `bibref_qa_runtime` only. Runtime access is through the
 listed SQL functions. Direct table access and owner-only `qa.reconcile` are
 denied. Initialize the disabled Control row and the current UTC month together
@@ -381,3 +382,20 @@ After independently verifying provider completion and actual usage, an
 operator can record the stage confirmation and run `qa.reconcile` under the
 migration owner. Reconcile only expired operations whose stages are confirmed
 or provably unsent. Review any active halt reason before re-enabling.
+
+Each declined question stores one reason: `no_matching_source`, `size_limit`,
+`empty_draft`, `invalid_citation` or `failed_verification`. Visitors never see it,
+and it contains no question, source or answer text. Only the migration owner can
+read the totals: `SELECT * FROM qa.withheld_reasons ORDER BY day, reason;`
+
+Before proposing a paid evaluation, run the free readiness check with private
+files outside this repository. It prints totals only and contacts no provider:
+
+```sh
+node server/test/qa-readiness.mjs --corpus /private/corpus.json --cases /private/cases.json \
+  --bindings /private/bindings.json --prices /private/prices.json
+```
+
+`--write-bounds /private/new-cases.json` also writes the cases with limits for the
+current request format. A passing check does not show answer quality and does not
+approve a paid run.

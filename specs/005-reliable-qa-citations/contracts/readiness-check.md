@@ -22,7 +22,7 @@ node server/test/qa-readiness.mjs --corpus <file> --cases <file> --bindings <fil
 | Verification limit | Every request leaves at least 750 tokens for the draft |
 | Evaluation limits | At most $0.70 reserved and 200 requests |
 
-750 tokens is the largest November draft (541) plus a margin. It is a readiness threshold; the server still checks the real size of every request.
+750 tokens is the largest November draft (541) plus a margin. The room is measured with twelve cited passages spread over the articles. It is a readiness threshold; the server still checks the real size of every request.
 
 ## Output
 

@@ -12,6 +12,11 @@ const sortedJson = value => {
   return JSON.stringify(value);
 };
 
+export function corpusVersion(corpus) {
+  const { version: _recorded, ...manifest } = corpus.manifest;
+  return createHash('sha256').update(sortedJson({ ...corpus, manifest })).digest('hex');
+}
+
 async function boundedJson(path, limit) {
   const file = await open(path, 'r');
   try {
@@ -40,8 +45,7 @@ export async function startupQa(env = process.env) {
       import('pg'), import('./store.js'), import('./provider.js'), import('./service.js'),
     ]);
     const corpus = await boundedJson(env.BIBREF_QA_CORPUS_PATH, 8 * 1024 * 1024);
-    const { version, ...manifest } = corpus.manifest;
-    if (createHash('sha256').update(sortedJson({ ...corpus, manifest })).digest('hex') !== version ||
+    if (corpusVersion(corpus) !== corpus.manifest.version ||
         corpus.manifest.rightsStatus !== 'approved' || !Array.isArray(corpus.articles) || !corpus.articles.length) return disabled;
     const prices = await boundedJson(env.BIBREF_QA_PRICE_PATH, 64 * 1024);
     const database = new URL(env.BIBREF_QA_DATABASE_URL);

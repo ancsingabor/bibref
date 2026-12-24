@@ -60,3 +60,11 @@ A failed, malformed or over-limit count sends no inference. That stage settles
 at zero and the operation ends as a known provider failure. The real transport
 cannot be constructed without counting. "Two calls maximum" means two inference
 calls; an operation makes at most four provider requests.
+
+
+## Later change: passage references — 2026-12-24
+
+Slice 005 replaces the model-written positions, hashes and citation objects above
+with references to passages identified by the server. See
+[passages and drafts](../../005-reliable-qa-citations/contracts/passages-and-drafts.md).
+The call, cost, transport and privacy rules here still apply.

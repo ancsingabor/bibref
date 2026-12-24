@@ -1,0 +1,148 @@
+{
+  "english": {
+    "requestId": "00000000-0000-4000-8000-000000000000",
+    "language": "en",
+    "corpusVersion": "synthetic-v1",
+    "status": "answered",
+    "answer": {
+      "claims": [
+        {
+          "id": "c1",
+          "text": "A sign may refer beyond its material form.",
+          "kind": "attribution",
+          "citations": [
+            "e1"
+          ]
+        }
+      ],
+      "limitations": [
+        "The sources support an answer to only part of the question."
+      ]
+    },
+    "citations": [
+      {
+        "id": "e1",
+        "articleId": "fixture.q1.a1",
+        "editionId": "synthetic-v1",
+        "sectionId": "answer",
+        "sectionRole": "respondeo",
+        "spans": [
+          {
+            "start": 0,
+            "end": 41,
+            "text": "A sign can refer beyond its material form"
+          }
+        ],
+        "sourceLanguage": "en",
+        "articleUrl": "/qa/source/synthetic-v1/fixture.q1.a1"
+      }
+    ],
+    "translations": []
+  },
+  "hungarian": {
+    "requestId": "00000000-0000-4000-8000-000000000000",
+    "language": "hu",
+    "corpusVersion": "synthetic-v1",
+    "status": "answered",
+    "answer": {
+      "claims": [
+        {
+          "id": "c1",
+          "text": "A jel a fizikai formáján túlmutató dologra is utalhat.",
+          "kind": "attribution",
+          "citations": [
+            "e1"
+          ]
+        }
+      ],
+      "limitations": [
+        "A források a kérdésnek csak egy részére adnak választ."
+      ]
+    },
+    "citations": [
+      {
+        "id": "e1",
+        "articleId": "fixture.q1.a1",
+        "editionId": "synthetic-v1",
+        "sectionId": "answer",
+        "sectionRole": "respondeo",
+        "spans": [
+          {
+            "start": 0,
+            "end": 41,
+            "text": "A sign can refer beyond its material form"
+          }
+        ],
+        "sourceLanguage": "en",
+        "articleUrl": "/qa/source/synthetic-v1/fixture.q1.a1"
+      }
+    ],
+    "translations": [
+      {
+        "citationId": "e1",
+        "text": "A jel túlmutathat fizikai formáján.",
+        "language": "hu",
+        "kind": "generated_translation"
+      }
+    ]
+  },
+  "separated": {
+    "requestId": "00000000-0000-4000-8000-000000000000",
+    "language": "en",
+    "corpusVersion": "synthetic-v1",
+    "status": "answered",
+    "answer": {
+      "claims": [
+        {
+          "id": "c1",
+          "text": "A sign may refer beyond its material form.",
+          "kind": "attribution",
+          "citations": [
+            "e1"
+          ]
+        }
+      ],
+      "limitations": [
+        "The sources support an answer to only part of the question."
+      ]
+    },
+    "citations": [
+      {
+        "id": "e1",
+        "articleId": "fixture.q1.a1",
+        "editionId": "synthetic-v1",
+        "sectionId": "answer",
+        "sectionRole": "respondeo",
+        "spans": [
+          {
+            "start": 0,
+            "end": 6,
+            "text": "A sign"
+          },
+          {
+            "start": 11,
+            "end": 41,
+            "text": "refer beyond its material form"
+          }
+        ],
+        "sourceLanguage": "en",
+        "articleUrl": "/qa/source/synthetic-v1/fixture.q1.a1"
+      }
+    ],
+    "translations": []
+  },
+  "declined": {
+    "requestId": "00000000-0000-4000-8000-000000000000",
+    "language": "en",
+    "corpusVersion": "synthetic-v1",
+    "status": "abstained",
+    "answer": {
+      "claims": [],
+      "limitations": [
+        "The available sources do not support an answer."
+      ]
+    },
+    "citations": [],
+    "translations": []
+  }
+}
