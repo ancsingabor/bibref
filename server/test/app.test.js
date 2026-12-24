@@ -5,20 +5,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { executeNative } from '../engine.js';
-import { connectStore, ApiError } from '../store.js';
+import { ApiError } from '../store.js';
+import { testStore, savedSession, change, snapshot, closeDatabase } from './support/database.js';
 import { createApp } from '../app.js';
 
 const resources = [];
-after(async () => { for (const { server, store } of resources) { await new Promise(r => server.close(r)); await store.run.close(); } });
+after(async () => { for (const { server } of resources) await new Promise(r => server.close(r)); await closeDatabase(); });
 async function fixture(runner, config = {}, modules = [], appOptions = {}) {
-  const ns = `test:${randomUUID()}`;
-  const store = await connectStore({ REDIS_URL: process.env.TEST_REDIS_URL || 'redis://127.0.0.1:6380' },
-    { prefix: ns, global: `${ns}:limits`, commandMs: 500, dailyMs: 20000, requestRate: 1000, ...config });
+  const store = testStore({ commandMs: 500, dailyMs: 20000, requestRate: 1000, ...config });
   let executions = 0;
   const app = createApp({ store, manifest: { engineVersion: 'v1', vocabulary: [], modules }, secret: 'x'.repeat(48), runner: (...args) => { executions++; return runner(...args); },
     disconnectMs: 20, pollMs: 10, log: () => {}, ...appOptions });
   const server = app.listen(0, '127.0.0.1'); await new Promise(r => server.on('listening', r));
-  resources.push({ server, store });
+  resources.push({ server });
   const base = `http://127.0.0.1:${server.address().port}`;
   let cookie;
   const request = async (url, method = 'GET', body, options = {}) => {
@@ -77,7 +76,6 @@ test('storage failure fails closed and exposes no credentials or internal error'
   store.run = async () => { throw new Error('secret-token internal details'); };
   const response = await request('/api/meta'); assert.equal(response.status, 503);
   const body = await response.text(); assert.ok(!body.includes('secret-token')); assert.ok(!body.includes('internal details'));
-  // Restore a close function for fixture cleanup.
   store.run = original;
 });
 
@@ -123,9 +121,9 @@ test('usage and activity endpoints expose only aggregates and enforce same-origi
   assert.equal((await request('/api/activity', 'POST', {})).status, 400);
   const crossOrigin = await fetch(`${base}/api/activity`, { method: 'POST', headers: { Origin: 'https://elsewhere.test', 'Content-Type': 'application/json' }, body: JSON.stringify({ browserId: randomUUID() }) });
   assert.equal(crossOrigin.status, 403);
-  store.usage = async () => { throw new Error('private Redis details'); };
+  store.usage = async () => { throw new Error('private storage details'); };
   const unavailable = await request('/api/usage');
-  assert.equal(unavailable.status, 503); assert.doesNotMatch(await unavailable.text(), /private Redis/);
+  assert.equal(unavailable.status, 503); assert.doesNotMatch(await unavailable.text(), /private storage/);
 });
 
 test('shared-IP browsers have independent session limits and actionable retry metadata', async () => {
@@ -151,6 +149,18 @@ test('shared-IP browsers have independent session limits and actionable retry me
   assert.doesNotMatch(JSON.stringify(problem), /owner|cookie|token|127\.0\.0\.1/);
 });
 
+test('existing ownership cookies stay valid; unknown, foreign and expired sessions look the same', async () => {
+  const f = await fixture(normal), id = randomUUID(), raw = `${id}.${Date.now() + 86400000}`;
+  // The cookie format used before this storage change.
+  const cookie = `bibref_owner=${raw}.${createHmac('sha256', 'x'.repeat(48)).update(raw).digest('base64url')}`;
+  const own = await f.store.create(id, 'v1');
+  const read = async (session, Cookie = cookie) => { const r = await f.request(`/api/sessions/${session}`, 'GET', undefined, { headers: { Cookie }, keepCookie: false }); return [r.status, await r.text()]; };
+  assert.equal((await read(own.id))[0], 200);
+  const foreign = await read(f.session.id), unknown = await read(randomUUID());
+  await change(f.store, own.id, 'expires_at = 1');
+  assert.equal(foreign[0], 404); assert.deepEqual(foreign, unknown); assert.deepEqual(await read(own.id), unknown);
+});
+
 test('general API rate errors retain their scope and remaining minute-window retry', async () => {
   const { request } = await fixture(normal, { requestRate: 2 });
   assert.equal((await request('/api/meta')).status, 200);
@@ -162,10 +172,7 @@ test('general API rate errors retain their scope and remaining minute-window ret
 
 // G1/G2 snapshots intentionally exclude quota counters, TTL renewal and cookie renewal.
 // Raw saved session, active lease and cancellation flag must stay identical on denial.
-async function protectedSnapshot(store, id) {
-  return store.eval("return cjson.encode({redis.call('GET',KEYS[1]),redis.call('GET',KEYS[2]),redis.call('GET',KEYS[3])})",
-    [store.key(id), store.lock(id), store.cancelKey(id)]);
-}
+const protectedSnapshot = snapshot;
 async function independentOwner(f) {
   const response = await f.request('/api/sessions', 'POST', {}, { headers: { Cookie: null }, keepCookie: false });
   assert.equal(response.status, 201);
@@ -192,7 +199,7 @@ test('G1 terminal/context ownership matrix (24 cases)', async t => {
         assert.equal(frames(await response.text()).at(-1).type, 'completed');
       }
       if (route === 'cancel') {
-        const saved = await f.store.eval("return redis.call('GET',KEYS[1])", [f.store.key(f.session.id)]);
+        const saved = await savedSession(f.store, f.session.id);
         await f.store.claim(f.session.id, saved.owner, 0, requestId, 'help', 'v1');
       }
       const before = await protectedSnapshot(f.store, f.session.id), calls = f.executions;
@@ -213,10 +220,10 @@ test('G1 terminal/context ownership matrix (24 cases)', async t => {
       } else {
         assert.equal(response.status, 200);
         if (route === 'read') assert.equal(JSON.parse(text).id, f.session.id);
-        if (route === 'delete') assert.equal((await protectedSnapshot(f.store, f.session.id))[0], false);
+        if (route === 'delete') assert.equal((await protectedSnapshot(f.store, f.session.id)).session, null);
         if (route === 'command') { assert.equal(frames(text).at(-1).type, 'completed'); assert.equal(f.executions, calls + 1); }
         if (route === 'receipt') assert.equal(JSON.parse(text).record.requestId, requestId);
-        if (route === 'cancel') assert.equal((await protectedSnapshot(f.store, f.session.id))[2], '1');
+        if (route === 'cancel') assert.equal((await protectedSnapshot(f.store, f.session.id)).lease.cancelled, true);
         if (route === 'context') { assert.equal(JSON.parse(text).text, 'test\n'); assert.equal(f.executions, calls + 1); }
       }
     });

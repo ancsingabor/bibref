@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ApiError } from './store.js';
+import { endStorageBudget } from './database.js';
 
 // Context jobs use the existing shared quotas, but never commit to the reader's session.
 export function installContextApi(app, { store, manifest, owner, ipHash, ensureId, runner, bin, cwd }) {
@@ -18,6 +19,7 @@ export function installContextApi(app, { store, manifest, owner, ipHash, ensureI
     let claim;
     try {
       claim = await store.claim(temporary.id, who, 0, requestId, command, manifest.engineVersion);
+      endStorageBudget();
       const { job, session } = claim, controller = new AbortController();
       let text = '', failure, result;
       const abort = () => controller.abort(new ApiError('cancelled', 422));

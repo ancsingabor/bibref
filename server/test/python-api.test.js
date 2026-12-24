@@ -1,22 +1,21 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { connectStore, ApiError } from '../store.js';
+import { ApiError } from '../store.js';
+import { testStore, instance, admin, change, savedSession, snapshot, closeDatabase } from './support/database.js';
 import { PythonStore } from '../python-store.js';
 import { pythonOperation } from '../python-operations.js';
 import { createApp } from '../app.js';
 
 const resources = [];
-after(async () => { for (const { server, store } of resources) { await new Promise(r => server.close(r)); await store.run.close(); } });
+after(async () => { for (const { server } of resources) await new Promise(r => server.close(r)); await closeDatabase(); });
 async function fixture(runner, config = {}, enabled = true) {
-  const ns = `test:python:${randomUUID()}`;
-  const store = await connectStore({ REDIS_URL: process.env.TEST_REDIS_URL || 'redis://127.0.0.1:6380' },
-    { prefix: ns, global: `${ns}:limits`, commandMs: 500, dailyMs: 20000, requestRate: 1000, ...config });
+  const store = testStore({ commandMs: 500, dailyMs: 20000, requestRate: 1000, ...config });
   let executions = 0;
   const app = createApp({ store, manifest: { engineVersion: 'v1', modules: [{ name: 'LXX' }, { name: 'SBLGNT' }] },
     secret: 'x'.repeat(48), runner: (...args) => { executions++; return runner(...args); }, pythonEnabled: enabled, disconnectMs: 20, pollMs: 10, log: () => {} });
   const server = app.listen(0, '127.0.0.1'); await new Promise(r => server.on('listening', r));
-  resources.push({ server, store });
+  resources.push({ server });
   const base = `http://127.0.0.1:${server.address().port}`;
   let cookie;
   const request = async (url, method = 'GET', body, options = {}) => {
@@ -100,7 +99,7 @@ test('Python cancellation kills work, discards state, retains failure receipt an
   assert.equal(frames(await running.text()).at(-1).record.code, 'cancelled');
   const recovered = await (await f.request(`${url}/operations/${id}`)).json();
   assert.equal(recovered.record.status, 'failed');
-  const saved = await f.store.eval("return redis.call('GET', KEYS[1])", [f.store.key(f.session.id)]);
+  const saved = await savedSession(f.store, f.session.id);
   const privateRun = await new PythonStore(f.store).getRun(run.id, f.session.id, saved.owner);
   assert.deepEqual(privateRun.session.state, f.session.state);
   assert.ok((await f.start()).id);
@@ -109,7 +108,7 @@ test('Python cancellation kills work, discards state, retains failure receipt an
 test('Python runs share terminal global slots and daily budget; limits and failures close safely', async () => {
   const f = await fixture(normal, { concurrency: 1, dailyMs: 500 });
   const run = await f.start();
-  const raw = await f.store.eval("return redis.call('GET', KEYS[1])", [f.store.key(f.session.id)]);
+  const raw = await savedSession(f.store, f.session.id);
   const lease = await f.store.claim(f.session.id, raw.owner, 0, randomUUID(), 'help', 'v1');
   const body = { requestId: randomUUID(), sequence: 0, operation: 'find_n', args: [1, 'LXX'] };
   const blocked = await f.request(`${f.root}/${run.id}/operations`, 'POST', body);
@@ -117,7 +116,7 @@ test('Python runs share terminal global slots and daily budget; limits and failu
   await f.store.finish(f.session.id, lease.session, lease.job, { requestId: lease.job.requestId, command: 'help', durationMs: 500, events: [] }, null);
   assert.equal((await (await f.request(`${f.root}/${run.id}/operations`, 'POST', body)).json()).code, 'daily_budget');
   const privateStore = new PythonStore(f.store);
-  await f.store.eval("local s=cjson.decode(redis.call('GET',KEYS[1])); s.revision=256; redis.call('SET',KEYS[1],cjson.encode(s),'KEEPTTL'); return '{}'", [privateStore.key(run.id)]);
+  await change(privateStore, run.id, 'revision = 256');
   assert.equal((await (await f.request(`${f.root}/${run.id}/operations`, 'POST', { ...body, sequence: 256 })).json()).code, 'operation_limit');
 });
 
@@ -138,12 +137,12 @@ test('Python absolute deadlines and aggregate output limits are enforced on the 
   const run = await f.start(), privateStore = new PythonStore(f.store);
   const body = { requestId: randomUUID(), sequence: 0, operation: 'find_n', args: [1, 'LXX'] };
   const operation = `${f.root}/${run.id}/operations`;
-  await f.store.eval("local s=cjson.decode(redis.call('GET',KEYS[1])); s.python.deadline=1; redis.call('SET',KEYS[1],cjson.encode(s),'KEEPTTL'); return '{}'", [privateStore.key(run.id)]);
+  await change(privateStore, run.id, 'run_deadline = 1');
   assert.equal((await (await f.request(operation, 'POST', body)).json()).code, 'timeout');
   assert.equal(executions, 0);
   await f.request(`${f.root}/${run.id}/end`, 'POST', {});
   const second = await f.start();
-  await f.store.eval("local s=cjson.decode(redis.call('GET',KEYS[1])); s.python.bytes=2097150; redis.call('SET',KEYS[1],cjson.encode(s),'KEEPTTL'); return '{}'", [privateStore.key(second.id)]);
+  await change(privateStore, second.id, 'run_bytes = 2097150');
   const result = await f.request(`${f.root}/${second.id}/operations`, 'POST', { ...body, requestId: randomUUID() });
   assert.equal(frames(await result.text()).at(-1).record.code, 'output_limit');
   assert.deepEqual((await (await f.request(`/api/sessions/${f.session.id}`)).json()).state, f.session.state);
@@ -161,13 +160,12 @@ test('Python operation deadlines abort work and run creation is limited to five/
   assert.equal((await f.request(f.root, 'POST', { revision: 0 })).status, 429);
 });
 
-// Denials compare raw parent/run state, active/cancel keys and the parent-run link.
-// Rate counters, TTL changes and renewed cookies are deliberately outside this claim.
+// Denials compare saved parent and run state, leases, cancellation and the parent's runs.
+// Rate counters, expiry changes and renewed cookies are deliberately outside this claim.
 async function pythonSnapshot(f, runId) {
   const runs = new PythonStore(f.store);
-  const keys = [f.store.key(f.session.id), f.store.lock(f.session.id),
-    runs.link(f.session.id), runs.key(runId), runs.lock(runId), runs.cancelKey(runId)];
-  return f.store.eval("local values={}; for i,key in ipairs(KEYS) do values[i]=redis.call('GET',key) end; return cjson.encode(values)", keys);
+  const children = await admin('select id, run_released from bibref.session where space = $1 and parent_id = $2 order by id', [runs.prefix, f.session.id]);
+  return { parent: await snapshot(f.store, f.session.id), run: await snapshot(runs, runId), children };
 }
 
 test('G1 enabled Python ownership matrix (16 cases)', async t => {
@@ -189,8 +187,8 @@ test('G1 enabled Python ownership matrix (16 cases)', async t => {
         assert.equal(frames(await response.text()).at(-1).type, 'completed');
       }
       if (route === 'end') {
-        const saved = await f.store.eval("return redis.call('GET',KEYS[1])", [runs.key(run.id)]);
-        await runs.claim(run.id, saved.owner, 0, requestId, JSON.stringify({ operation: 'maxresults', args: [10000] }), 'v1', saved.python.deadline);
+        const saved = await savedSession(runs, run.id);
+        await runs.claim(run.id, saved.owner, 0, requestId, JSON.stringify({ operation: 'maxresults', args: [10000] }), 'v1', Number(saved.run_deadline));
       }
       const before = await pythonSnapshot(f, run.id), calls = f.executions;
       const cookie = condition === 'owning' ? f.cookie : condition === 'other' ? other : condition === 'missing' ? null : 'bibref_owner=malformed';
@@ -211,7 +209,7 @@ test('G1 enabled Python ownership matrix (16 cases)', async t => {
         assert.equal(response.status, route === 'create' ? 201 : 200);
         if (route === 'create') {
           const created = JSON.parse(text); assert.match(created.id, /^[0-9a-f-]{36}$/);
-          const parent = await f.store.eval("return redis.call('GET',KEYS[1])", [f.store.key(f.session.id)]);
+          const parent = await savedSession(f.store, f.session.id);
           const privateRun = await runs.getRun(created.id, f.session.id, parent.owner);
           assert.deepEqual(privateRun.session.state, f.session.state);
         }
@@ -219,10 +217,49 @@ test('G1 enabled Python ownership matrix (16 cases)', async t => {
         if (route === 'receipt') assert.equal(JSON.parse(text).record.requestId, requestId);
         if (route === 'end') {
           const after = await pythonSnapshot(f, run.id);
-          assert.equal(JSON.parse(after[3]).python.ended, true); assert.equal(after[5], '1');
-          assert.equal(after[0], before[0], 'ending private work leaves terminal state unchanged');
+          assert.equal(after.run.session.run_ended, true); assert.equal(after.run.lease.cancelled, true);
+          assert.deepEqual(after.parent, before.parent, 'ending private work leaves terminal state unchanged');
         }
       }
     });
   }
+});
+
+test('Python runs end cleanly across two server instances and while an operation is active', async t => {
+  const f = await fixture(normal, { commandMs: 5000 }), owner = (await savedSession(f.store, f.session.id)).owner;
+  const other = instance({ ...f.store.config, prefix: f.store.prefix, global: f.store.global }); t.after(() => other.run.close());
+  const a = new PythonStore(f.store), b = new PythonStore(other);
+  const starts = await Promise.allSettled([a, b, a, b].map(runs => runs.createRun(f.session.id, owner, 0, 'v1')));
+  assert.equal(starts.filter(r => r.status === 'fulfilled').length, 1);
+  assert.ok(starts.every(r => r.status === 'fulfilled' || r.reason.code === 'busy'));
+  const run = starts.find(r => r.status === 'fulfilled').value;
+  const { session, job } = await a.claim(run.id, owner, 0, randomUUID(), 'operation', 'v1', run.deadline);
+  await b.endRun(run.id, f.session.id, owner);
+  assert.equal((await a.poll(run.id, job)).cancel, true);
+  await assert.rejects(b.createRun(f.session.id, owner, 0, 'v1'), { code: 'busy' }, 'kept until the operation is recorded');
+  session.python.bytes = 10;
+  const record = { requestId: job.requestId, command: job.command, status: 'failed', code: 'cancelled', durationMs: 5, events: [] };
+  await assert.rejects(a.finish(run.id, session, job, record, session.state), { code: 'cancelled' });
+  await a.finish(run.id, session, job, record, null); await a.sealRun(run.id, f.session.id, owner);
+  const sealed = await b.getRun(run.id, f.session.id, owner), row = await savedSession(b, run.id);
+  assert.equal(sealed.session.closed, true); assert.equal(sealed.session.history.length, 1);
+  assert.ok(row.expires_at - Date.now() <= 60000 && row.expires_at - Date.now() > 50000);
+  assert.ok((await b.createRun(f.session.id, owner, 0, 'v1')).id, 'the parent is released');
+  assert.equal((await f.store.usage()).occupiedSlots, 0);
+});
+
+test('Python output adds up across operations; a failure closes the run and clears its state', async () => {
+  let fail = false;
+  const f = await fixture((...args) => { if (fail) throw new ApiError('engine_crash'); return normal(...args); });
+  const run = await f.start(), runs = new PythonStore(f.store), url = `${f.root}/${run.id}/operations`, totals = [];
+  for (let sequence = 0; sequence < 3; sequence++) {
+    await (await f.request(url, 'POST', { requestId: randomUUID(), sequence, operation: 'text_n', args: [1, 'Farec'] })).text();
+    totals.push(Number((await savedSession(runs, run.id)).run_bytes));
+  }
+  assert.ok(totals[0] > 0); assert.deepEqual(totals, [totals[0], totals[0] * 2, totals[0] * 3]);
+  assert.deepEqual(JSON.parse((await savedSession(runs, run.id)).state).text, ['farec', '']);
+  fail = true;
+  await (await f.request(url, 'POST', { requestId: randomUUID(), sequence: 3, operation: 'jaccard12', args: [] })).text();
+  const closed = await savedSession(runs, run.id);
+  assert.equal(closed.closed, true); assert.deepEqual(JSON.parse(closed.state).text, ['', '']);
 });

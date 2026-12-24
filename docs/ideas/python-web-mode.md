@@ -16,7 +16,7 @@ There is no plan to merge this server project upstream. Upstream PR #36 is a
 separate HunRUF/Aleppo WASM contribution and remains independent.
 
 Current architecture: browser terminal → Node.js/Express container → native C++
-bibref subprocess; Upstash Redis persists sessions. The browser receives no Bible
+bibref subprocess; Supabase PostgreSQL persists sessions. The browser receives no Bible
 corpus or WASM engine.
 
 ## User's desired feature

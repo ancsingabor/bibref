@@ -1,5 +1,11 @@
 # Next steps
 
+## Released: Supabase storage
+
+Since 2026-12-23 the public site stores sessions, history and limits in PostgreSQL (Supabase).
+See `specs/004-supabase-storage/quickstart.md` for the results. Next is slice 005, reliable
+citations for the Aquinas Q&A, which stays disabled.
+
 ## Implemented: Shared usage and recent activity
 
 The compact disclosure below the header helps users understand server availability
@@ -35,12 +41,12 @@ Implementation constraints:
 - Keep resource enforcement server-side and preserve existing ownership,
   revision, lease, request reconciliation, and same-origin protections.
 - Use bounded updates and expiring activity records so the indicator does not
-  materially increase Redis usage or consume native execution slots. Account
+  materially increase storage usage or consume native execution slots. Account
   for multiple tabs and make stale/unavailable metrics explicit.
 - Derive displayed limits from server configuration. Explain that preview and
   production share global admission and daily execution allowance.
 
-Verification completed with local Redis and isolated namespaces: slot occupancy,
+Verification completed with isolated local storage namespaces: slot occupancy,
 reservation/refund behavior, UTC rollover, activity expiry and multiple tabs,
 and unavailable/stale metrics. `npm --prefix server test` passes (33 tests).
 `node server/test/usage-browser.mjs` passes desktop, mobile portrait/landscape,
@@ -53,5 +59,5 @@ Session creation uses the signed ownership cookie for its normal 30/hour browser
 allowance, with a broader atomic 120/hour/IP safeguard against cookie rotation.
 Tabs sharing a cookie share the normal allowance; separate browsers behind one
 IP do not share it. Command/API limits remain network-scoped. Rate-limit errors
-identify the limiting action and browser/network scope, report the actual Redis
+identify the limiting action and browser/network scope, report the actual
 window retry time, and display that time locally in the example runner/terminal.
