@@ -72,7 +72,7 @@
 **Independent test**: Each reason can be triggered and is stored once; the visitor's response does not contain it.
 
 - [X] T022 [P] [US3] In `server/test/qa-service.test.js`, trigger every row of the table in `contracts/withheld-reasons.md`. Check the visitor result, the reason passed to `finish`, and that the payload and logs contain neither the reason nor question, source or answer text.
-- [ ] T023 [P] [US3] In `server/test/qa-integration/store.mjs`, apply all three migrations and use schema version 2. Add scenarios for each allowed and refused combination of result and reason, unchanged settlement and allowance, a receipt created before `003-reasons.sql` that still opens, a mismatched schema version that denies admission, and the server login being refused access to the totals.
+- [X] T023 [P] [US3] In `server/test/qa-integration/store.mjs`, apply all three migrations and use schema version 2. Add scenarios for each allowed and refused combination of result and reason, unchanged settlement and allowance, a receipt created before `003-reasons.sql` that still opens, a mismatched schema version that denies admission, and the server login being refused access to the totals.
 - [X] T024 [P] [US3] In `server/test/qa-provider.test.js`, check that a draft or verdict cut off at the output limit, and a token count over the input limit, are marked as `size_limit` with their known cost. Other failures carry no reason.
 - [X] T025 [US3] Create `server/qa/migrations/003-reasons.sql` in one transaction, changing only schema `qa`. Add `qa.operation.reason` with the values `no_matching_source`, `size_limit`, `empty_draft`, `invalid_citation` and `failed_verification`. Replace `qa.runtime_finish` with a version that takes the reason and allows only: `answered` "None", `abstained` "Exactly one of the five", `failed` "None, or `size_limit`". An invalid combination "is refused and changes nothing". Set schema version 2, including in `qa.available`, and grant the new function to `bibref_qa_runtime`.
 - [X] T026 [US3] In `server/qa/migrations/003-reasons.sql`, add the owner-only view `qa.withheld_reasons` with `day`, `language`, `reason` and `total`, and no request or visitor identifiers.
@@ -107,8 +107,8 @@
 - [X] T037 Run `node --test server/test/qa-*.test.js`, `python3 server/test/qa-corpus.py` and `node server/test/qa-browser.mjs`. Review the full diff for leftover position code, needless changes and private data.
 - [X] T038 Run `server/test/qa-readiness.mjs` on the private corpus and all 60 frozen cases, and write the new per-case limits to a new private file. Confirm that the frozen questions are unchanged.
 - [X] T039 **Approval.** Ask to commit and to push the reviewed commit to `ci/005-reliable-qa-citations`. The repository is public, so scan the commit for private names, IDs, paths and keys first.
-- [ ] T040 Confirm that all four jobs in `.github/workflows/server.yml` pass at that commit, including the database, browser, terminal and Python checks.
-- [ ] T041 Record the results in `specs/005-reliable-qa-citations/contracts/verification.md`: tested commit, corpus version, totals and what was not covered. State clearly that SC-007 to SC-011 still need a paid evaluation.
+- [X] T040 Confirm that all four jobs in `.github/workflows/server.yml` pass at that commit, including the database, browser, terminal and Python checks.
+- [X] T041 Record the results in `specs/005-reliable-qa-citations/contracts/verification.md`: tested commit, corpus version, totals and what was not covered. State clearly that SC-007 to SC-011 still need a paid evaluation.
 
 **Stop here.** The mandatory SpecGuard verify step follows implementation and needs its own selection and approval. A paid evaluation also needs an updated private ledger adapter, a current price review and separate approval. Merging, deployment and public activation are not part of this list.
 
