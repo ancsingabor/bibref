@@ -339,3 +339,63 @@ checks merely because dependencies exist. The final selection requires exact
 execution approval and one SpecGuard attempt, then one bounded assessment and a
 terminal stop on every outcome. Preserve failures and missing evidence; distinguish
 observations from agent judgments and keep maintainer acceptance separate.
+
+## Hosted Aquinas Q&A
+
+Q&A is disabled by default. The terminal and optional Python client use their
+existing stores and quotas. A disabled deployment with a configured canonical
+origin can link to that origin from `/qa.html`. The image contains the runtime
+modules. Mount an independently approved immutable corpus bundle and reviewed
+price manifest privately using `BIBREF_QA_CORPUS_PATH` and `BIBREF_QA_PRICE_PATH`.
+
+Before enabling, verify the exact HTTPS origin, trusted immediate proxy peer IPs
+(`BIBREF_QA_TRUSTED_PROXY_IPS`), header overwrite behavior, PostgreSQL primary TLS,
+durability and restore fencing, corpus rights, provider wrapper overhead and
+reviewed price ceilings. `BIBREF_QA_EPOCH` must match Control. The operator sets
+`BIBREF_QA_OPERATIONAL_APPROVAL=1` only after those gates are evidenced.
+Cookie, binding and receipt keys use `version:base64url` with 32 random bytes per
+key and separate key material. Mount credentials only in the server process.
+
+Use a dedicated provider key, foreground Responses requests with `store=false`,
+and disable request bodies and parameters in application, proxy, SQL and APM
+capture. Verify provider retention for the actual account. Encrypted receipts
+expire after 24 hours. Apply restricted backup access, retention, and key
+lifecycle to WAL and backups that contain expired ciphertext. Pause admission
+before rotation until all affected ticket and receipt windows are accounted for.
+
+If a dispatch is uncertain, preserve the reservation and occupancy. Reconcile
+only using reliable completion and usage evidence; never retry that dispatch.
+Restore into a disabled epoch, compare durable external records against restored
+financial data, and establish that acknowledged reservations and settlements
+survived before enabling. A local HTTP timeout alone cannot free paid capacity.
+
+Apply `server/qa/migrations/001-qa.sql`, `002-runtime.sql` and `003-reasons.sql`
+in this order as a dedicated migration owner. The Control row uses schema version
+2; Q&A stays disabled when the server expects another version. Keep that owner credential outside the app. Grant the hosted
+login membership in `bibref_qa_runtime` only. Runtime access is through the
+listed SQL functions. Direct table access and owner-only `qa.reconcile` are
+denied. Initialize the disabled Control row and the current UTC month together
+before the first activation. The disposable integration database uses a local
+administrator to set up the schema, then exercises the restricted role.
+
+After independently verifying provider completion and actual usage, an
+operator can record the stage confirmation and run `qa.reconcile` under the
+migration owner. Reconcile only expired operations whose stages are confirmed
+or provably unsent. Review any active halt reason before re-enabling.
+
+Each declined question stores one reason: `no_matching_source`, `size_limit`,
+`empty_draft`, `invalid_citation` or `failed_verification`. Visitors never see it,
+and it contains no question, source or answer text. Only the migration owner can
+read the totals: `SELECT * FROM qa.withheld_reasons ORDER BY day, reason;`
+
+Before proposing a paid evaluation, run the free readiness check with private
+files outside this repository. It prints totals only and contacts no provider:
+
+```sh
+node server/test/qa-readiness.mjs --corpus /private/corpus.json --cases /private/cases.json \
+  --bindings /private/bindings.json --prices /private/prices.json
+```
+
+`--write-bounds /private/new-cases.json` also writes the cases with limits for the
+current request format. A passing check does not show answer quality and does not
+approve a paid run.

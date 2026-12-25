@@ -17,6 +17,36 @@ concurrency:
 # The databases are disposable, exist only during a run and hold test data only. They
 # accept connections without a password; the tests refuse any other kind of database.
 jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        ports: ['127.0.0.1:55432:5432']
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          # The suite accepts only an empty local database with this name pattern.
+          POSTGRES_DB: bibref_qa_test_0123456789abcdef
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 2s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm --prefix server ci
+      - run: python3 test/qa-corpus.py
+        working-directory: server
+      - name: Q&A ledger against disposable PostgreSQL
+        run: node server/test/qa-integration/store.mjs
+        env:
+          QA_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:55432/bibref_qa_test_0123456789abcdef
+      - run: node server/node_modules/playwright/cli.js install --with-deps chromium
+        if: ${{ !cancelled() }}
+      - run: node server/test/qa-browser.mjs
+        if: ${{ !cancelled() }}
   storage:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -83,7 +113,9 @@ jobs:
       - run: docker build -f Dockerfile.vercel -t bibref-python-test .
       - name: Start isolated native acceptance server
         run: |
-          docker run -d --name bibref-python-acceptance --network host --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -e PORT=8091 -e TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/bibref_test_0123456789abcdef bibref-python-test node /app/server/test/python-local-server.mjs
+          docker run -d --name bibref-python-acceptance --network host --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            --mount "type=bind,source=${GITHUB_WORKSPACE}/server/test,target=/app/server/test,readonly" \
+            -e PORT=8091 -e TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/bibref_test_0123456789abcdef bibref-python-test node /app/server/test/python-local-server.mjs
           for attempt in $(seq 1 40); do curl -fsS http://127.0.0.1:8091/api/health && exit 0; sleep 1; done
           docker logs bibref-python-acceptance; exit 1
       - run: node server/test/python-browser.mjs
@@ -96,6 +128,9 @@ jobs:
           node server/test/browser.mjs
           node server/test/cancel-browser.mjs
           node server/test/deployment-check.mjs
+      - name: Show acceptance server logs on failure
+        if: failure()
+        run: docker logs bibref-python-acceptance 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
