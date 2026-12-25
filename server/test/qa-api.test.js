@@ -66,7 +66,8 @@ test('accounting outages return localized categories and scrub private details',
 });
 
 import { fakeClock, fixtureLedger } from './fixtures/qa/doubles.js';
-import { fixtureProvider } from './fixtures/qa/article.js';
+import { createHash } from 'node:crypto';
+import { article, fixtureProvider } from './fixtures/qa/article.js';
 
 async function apiFixture(t, overrides = {}) {
   let handler;
@@ -156,6 +157,20 @@ test('a ticket for a replaced corpus is denied without provider work', async t =
   assert.equal(response.status, 503);
   assert.equal((await response.json()).code, 'unavailable');
   assert.deepEqual(sent, []);
+});
+
+test('after the source changes, references resolve only to the current text', async t => {
+  const { use, post, ticket } = await apiFixture(t);
+  const old = await ticket();
+  const text = 'A changed source says that a sign can point beyond its own material form.';
+  const current = { ...article, sections: article.sections.map(section => section.role === 'respondeo'
+    ? { ...section, text, hash: createHash('sha256').update(text).digest('hex') } : section) };
+  use({ version: 'synthetic-v2', articles: [current] });
+  assert.equal((await post('questions', old.input, { cookie: old.cookie })).status, 503);
+  const { cookie, input } = await ticket();
+  const result = await (await post('questions', input, { cookie })).json();
+  assert.deepEqual(result.citations.map(item => item.spans.map(span => span.text)), [[text]]);
+  assert.equal(result.corpusVersion, 'synthetic-v2');
 });
 
 test('forwarded addresses cannot bypass ten submissions per minute', async t => {

@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { createProvider } from '../qa/provider.js';
 import { retrieve } from '../qa/retrieval.js';
 import { createService } from '../qa/service.js';
+import { draftView } from '../qa/passages.js';
 import { normalizeQuestion } from '../qa/api.js';
 import { randomUUID, createHmac } from 'node:crypto';
 
@@ -37,7 +38,7 @@ export function preflight(cases, price, corpus) {
     if (item.zeroCost === true) {
       if (item.category !== 'unsupported' || item.bounds ||
           retrieve(data.question, data.language, corpus, articles =>
-            full.fits('generation', { ...data, articles })).length) throw new Error('evaluation_zero_cost');
+            full.fits('generation', { ...data, articles: draftView(articles) })).length) throw new Error('evaluation_zero_cost');
       continue;
     }
     paid++;
@@ -56,11 +57,36 @@ export function preflight(cases, price, corpus) {
     countingCalls: paid * 2, reservedNanoUsd: String(reserved) };
 }
 
-export async function runEvaluation({ cases, evidence, adapter }) {
-  const root = resolve(import.meta.dirname, '../..');
-  for (const path of [cases, evidence, adapter]) {
-    if (!isAbsolute(path) || !relative(root, path).startsWith('../')) throw new Error('evaluation_private_paths');
+export function privatePath(path) {
+  return typeof path === 'string' && isAbsolute(path) && relative(resolve(import.meta.dirname, '../..'), path).startsWith('../');
+}
+
+// Results and reasons go to private evidence. A size failure has a known cost and
+// counts as unanswered; any other failure or unknown outcome stops the run.
+export async function evaluateCases(cases, { evaluation, stop, results, providerFor, expires = Infinity }) {
+  for (const item of cases) {
+    if (Date.now() >= stop || Date.now() >= expires) throw new Error('evaluation_deadline');
+    const provider = providerFor(item);
+    const question = normalizeQuestion(item.question);
+    const browser = await evaluation.browserDigest(item);
+    const binding = createHmac('sha256', evaluation.bindingKey)
+      .update(JSON.stringify([item.language, evaluation.corpus.manifest.version, question])).digest('base64url');
+    let recorded = null;
+    const admission = { ...evaluation.ledger, finish(operation, payload, reason) {
+      recorded = reason ?? null;
+      return evaluation.ledger.finish(operation, payload, reason);
+    } };
+    const answer = createService({ corpus: evaluation.corpus, admission, provider });
+    const result = await answer({ id: randomUUID(), browser, binding, language: item.language,
+      question, expires: Math.min(stop, Date.now() + 900000) });
+    results.push({ id: item.id, result, reason: recorded });
+    if (result.status === 'uncertain' || result.code && result.status !== 'failed' ||
+        result.status === 'failed' && recorded !== 'size_limit') throw new Error('evaluation_stopped');
   }
+}
+
+export async function runEvaluation({ cases, evidence, adapter }) {
+  if (![cases, evidence, adapter].every(privatePath)) throw new Error('evaluation_private_paths');
   const frozen = JSON.parse(await readFile(cases, 'utf8'));
   // The reviewed adapter supplies the shared ledger and controlled browser identities.
   // The runner owns provider construction and applies the preflighted limits directly.
@@ -78,23 +104,12 @@ export async function runEvaluation({ cases, evidence, adapter }) {
   let bounds;
   try {
     bounds = preflight(frozen, price, evaluation.corpus);
-    for (const item of frozen) {
-      if (Date.now() >= stop || Date.now() >= price.expires) throw new Error('evaluation_deadline');
-      const provider = createProvider({ price, key: evaluation.providerKey, bounds: item.bounds, onRequest,
+    await evaluateCases(frozen, { evaluation, stop, results, expires: price.expires,
+      providerFor: item => createProvider({ price, key: evaluation.providerKey, bounds: item.bounds, onRequest,
         ...(item.zeroCost && {
           transport: () => { throw new Error('evaluation_zero_cost_dispatch'); },
           countTransport: () => { throw new Error('evaluation_zero_cost_dispatch'); },
-        }) });
-      const question = normalizeQuestion(item.question);
-      const browser = await evaluation.browserDigest(item);
-      const binding = createHmac('sha256', evaluation.bindingKey)
-        .update(JSON.stringify([item.language, evaluation.corpus.manifest.version, question])).digest('base64url');
-      const answer = createService({ corpus: evaluation.corpus, admission: evaluation.ledger, provider });
-      const result = await answer({ id: randomUUID(), browser, binding, language: item.language,
-        question, expires: Math.min(stop, Date.now() + 900000) });
-      results.push({ id: item.id, result });
-      if (result.status === 'uncertain' || result.status === 'failed' || result.code) throw new Error('evaluation_stopped');
-    }
+        }) }) });
   } finally {
     try {
       await writeFile(resolve(evidence, 'results.json'), JSON.stringify({ bounds, requests, results }, null, 2), { flag: 'wx', mode: 0o600 });

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
@@ -7,6 +8,7 @@ import { fixtureServer } from './qa-local-server.mjs';
 import { article, fixtureProvider } from './fixtures/qa/article.js';
 import { fakeClock, fixtureLedger } from './fixtures/qa/doubles.js';
 
+const receipts = JSON.parse(await readFile(new URL('./fixtures/qa/receipts-v1.json', import.meta.url), 'utf8'));
 const supported = 'Can a sign refer beyond its material form?';
 const submit = 'button[type=submit]';
 
@@ -181,6 +183,66 @@ const scenarios = {
     assert.equal(await page.locator('#answer blockquote').count(), 0);
   },
 
+  async 'separate passages are exact, marked and translated beside the original'({ start }) {
+    const sentence = name => `The ${name} sentence stands alone as one complete and readable quotation.`;
+    const text = ['first', 'second', 'third'].map(sentence).join(' ');
+    const spaced = { ...article, sections: article.sections.map(section => section.role === 'respondeo'
+      ? { ...section, text, hash: createHash('sha256').update(text).digest('hex') } : section) };
+    const base = fixtureProvider();
+    const provider = { ...base, invoke(stage, input) {
+      const result = base.invoke(stage, input);
+      if (stage === 'generation') {
+        result.value.claims[0].passages = ['q1a1-6', 'q1a1-4'];
+        result.value.translations = [{ passage: 'q1a1-4', text: 'Az első mondat.' }];
+      }
+      return result;
+    } };
+    const { page, origin } = await start({ provider, articles: [spaced] });
+    await ask(page, 'hu', 'Mire utalhat a jel?');
+    await answered(page);
+    assert.equal(await page.locator('#answer blockquote').innerText(), sentence('first') + ' […] ' + sentence('third'));
+    assert.equal(await page.locator('#answer details p').innerText(), 'Generált fordítás — Az első mondat. […]');
+    assert.match(await page.locator('#answer summary').innerText(), /fixture\.q1\.a1 · Aquinói Tamás fő válasza/);
+    const link = await page.locator('#answer details a').getAttribute('href');
+    assert.ok((await (await page.request.get(new URL(link, origin).href)).text()).includes(text));
+  },
+
+  async 'receipts saved before passage references open as before'({ start, ledger }) {
+    const { page } = await start();
+    await ask(page);
+    await answered(page);
+    const allowance = { remaining: 2, resetAt: '2026-11-04T00:00:00.000Z' };
+    for (const [name, language, quotes, extra] of [
+      ['english', 'en', ['A sign can refer beyond its material form'], 'The sources support an answer to only part of the question.'],
+      ['hungarian', 'hu', ['A sign can refer beyond its material form'], 'Generált fordítás — A jel túlmutathat fizikai formáján.'],
+      ['separated', 'en', ['A sign […] refer beyond its material form'], 'A sign may refer beyond its material form. [e1]'],
+      ['declined', 'en', [], 'The available sources do not support an answer.'],
+    ]) {
+      ledger.receipt = () => ({ ...receipts[name], allowance });
+      await page.evaluate(value => sessionStorage.setItem('bibref_qa_request',
+        JSON.stringify({ requestId: '00000000-0000-4000-8000-000000000000', language: value })), language);
+      await page.reload();
+      await page.locator('#answer').getByText(extra).waitFor();
+      assert.deepEqual(await page.locator('#answer blockquote').allInnerTexts(), quotes, name);
+      assert.equal(await page.locator('#answer details a').count(), quotes.length);
+    }
+  },
+
+  async 'withheld answers show the normal message without a reason'({ start }) {
+    const base = fixtureProvider();
+    const provider = { ...base, invoke(stage, input) {
+      const result = base.invoke(stage, input);
+      if (stage === 'generation') result.value.claims[0].passages = ['q9a9-9'];
+      return result;
+    } };
+    const { page } = await start({ provider });
+    const response = page.waitForResponse(item => item.url().endsWith('/questions'));
+    await ask(page);
+    await page.getByText('The available sources do not support an answer.').waitFor();
+    assert.doesNotMatch(await (await response).text(), /invalid_citation|reason|q9a9/);
+    assert.equal(await page.locator('#answer blockquote').count(), 0);
+  },
+
   async 'hostile source and provider text renders as text'({ start }) {
     const markup = '<img src="https://attacker.invalid/x" onerror="window.pwned=1"><script>window.pwned=1</script>';
     const text = markup + ' A sign can refer beyond its material form.';
@@ -191,7 +253,6 @@ const scenarios = {
       const result = base.invoke(stage, input);
       if (stage === 'generation') {
         result.value.claims[0].text = markup + ' [link](https://attacker.invalid)';
-        result.value.citations[0].spans = [{ start: 0, end: [...text].length }];
       }
       return result;
     } };

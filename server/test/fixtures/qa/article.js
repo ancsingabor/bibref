@@ -49,20 +49,17 @@ export function fixtureProvider() {
       if (stage === 'verification') {
         return { cost: 0n, value: {
           language: input.language,
-          claims: input.candidate.answer.claims.map(({ id }) => ({ id, verdict: 'supported', roleCorrect: true })),
-          translations: input.candidate.translations.map(({ citationId }) => ({ citationId, verdict: 'supported', faithful: true })),
+          claims: input.claims.map(({ id }) => ({ id, verdict: 'supported', roleCorrect: true })),
+          translations: input.translations.map(({ passage }) => ({ passage, verdict: 'supported', faithful: true })),
         } };
       }
-      const source = input.articles[0];
-      const section = source.sections.find(item => item.role === 'respondeo');
+      const [passage] = input.articles[0].sections.find(item => item.role === 'respondeo').passages[0];
       const hu = input.language === 'hu';
       return { cost: 0n, value: {
-        claims: [{ id: 'c1', kind: 'attribution', citations: ['e1'], text: hu
+        claims: [{ kind: 'attribution', passages: [passage], text: hu
           ? 'A jel a fizikai formáján túlmutató dologra is utalhat.'
           : 'A sign may refer beyond its material form.' }],
-        citations: [{ id: 'e1', articleId: source.id, editionId: source.editionId,
-          sectionId: section.id, hash: section.hash, spans: [{ start: 0, end: 41 }] }],
-        translations: hu ? [{ citationId: 'e1', language: 'hu', text: 'A jel túlmutathat fizikai formáján.' }] : [],
+        translations: hu ? [{ passage, text: 'A jel túlmutathat fizikai formáján.' }] : [],
         partial: true,
       } };
     },

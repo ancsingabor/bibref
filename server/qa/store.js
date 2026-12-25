@@ -71,12 +71,12 @@ export function createLedger(pool, config) {
         [operation.id, operation.fence, stage, token, typeof cost === 'bigint' ? cost : -1n, epoch]),
     uncertain: (operation, stage, token) =>
       call('SELECT qa.runtime_observe($1,$2,$3,$4,NULL,$5) result', [operation.id, operation.fence, stage, token, epoch]),
-    async finish(operation, payload) {
+    async finish(operation, payload, reason = null) {
       const owner = { id: operation.id, browser: operation.browser, corpus_version: corpusVersion };
       const ciphertext = encrypt(payload, owner, keys.receipt.bytes);
       const allowance = ciphertext.length <= 65536 && await call(
-        'SELECT qa.runtime_finish($1,$2,$3,$4,$5,$6) result',
-        [operation.id, operation.fence, epoch, payload.status, ciphertext, keys.receipt.version]);
+        'SELECT qa.runtime_finish($1,$2,$3,$4,$5,$6,$7) result',
+        [operation.id, operation.fence, epoch, payload.status, ciphertext, keys.receipt.version, reason]);
       return allowance ? { ...payload, allowance } : { requestId: operation.id, status: 'uncertain', retryAfter: 2 };
     },
     async network(key, ip, bucket = 'submit') {

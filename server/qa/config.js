@@ -1,6 +1,6 @@
 export const MODEL = 'gpt-5.4-mini-2026-03-17';
 export const ENCODING = 'o200k_base';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const MONTHLY_CAP = 10_000_000_000n;
 export const STAGES = Object.freeze({
   generation: Object.freeze({ input: 7000, output: 1200 }),
