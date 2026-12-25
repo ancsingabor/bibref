@@ -1,0 +1,234 @@
+{
+ "cases": [
+  {
+   "id": "S01-en",
+   "articleId": "ST.I.q2.a1"
+  },
+  {
+   "id": "S01-hu",
+   "articleId": "ST.I.q2.a1"
+  },
+  {
+   "id": "S02-en",
+   "articleId": "ST.I.q2.a2"
+  },
+  {
+   "id": "S02-hu",
+   "articleId": "ST.I.q2.a2"
+  },
+  {
+   "id": "S03-en",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S03-hu",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S04-en",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S04-hu",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S05-en",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S05-hu",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S06-en",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S06-hu",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S07-en",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S07-hu",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "S08-en",
+   "articleId": "ST.I.q3.a1"
+  },
+  {
+   "id": "S08-hu",
+   "articleId": "ST.I.q3.a1"
+  },
+  {
+   "id": "S09-en",
+   "articleId": "ST.I.q3.a4"
+  },
+  {
+   "id": "S09-hu",
+   "articleId": "ST.I.q3.a4"
+  },
+  {
+   "id": "S10-en",
+   "articleId": "ST.I.q3.a7"
+  },
+  {
+   "id": "S10-hu",
+   "articleId": "ST.I.q3.a7"
+  },
+  {
+   "id": "S11-en",
+   "articleId": "ST.I.q14.a2"
+  },
+  {
+   "id": "S11-hu",
+   "articleId": "ST.I.q14.a2"
+  },
+  {
+   "id": "S12-en",
+   "articleId": "ST.I.q14.a5"
+  },
+  {
+   "id": "S12-hu",
+   "articleId": "ST.I.q14.a5"
+  },
+  {
+   "id": "S13-en",
+   "articleId": "ST.I.q14.a13"
+  },
+  {
+   "id": "S13-hu",
+   "articleId": "ST.I.q14.a13"
+  },
+  {
+   "id": "S14-en",
+   "articleId": "ST.I.q22.a1"
+  },
+  {
+   "id": "S14-hu",
+   "articleId": "ST.I.q22.a1"
+  },
+  {
+   "id": "S15-en",
+   "articleId": "ST.I.q22.a3"
+  },
+  {
+   "id": "S15-hu",
+   "articleId": "ST.I.q22.a3"
+  },
+  {
+   "id": "S16-en",
+   "articleId": "ST.I.q22.a4"
+  },
+  {
+   "id": "S16-hu",
+   "articleId": "ST.I.q22.a4"
+  },
+  {
+   "id": "S17-en",
+   "articleId": "ST.I.q45.a1"
+  },
+  {
+   "id": "S17-hu",
+   "articleId": "ST.I.q45.a1"
+  },
+  {
+   "id": "S18-en",
+   "articleId": "ST.I.q45.a2"
+  },
+  {
+   "id": "S18-hu",
+   "articleId": "ST.I.q45.a2"
+  },
+  {
+   "id": "S19-en",
+   "articleId": "ST.I.q48.a1"
+  },
+  {
+   "id": "S19-hu",
+   "articleId": "ST.I.q48.a1"
+  },
+  {
+   "id": "S20-en",
+   "articleId": "ST.I.q49.a2"
+  },
+  {
+   "id": "S20-hu",
+   "articleId": "ST.I.q49.a2"
+  },
+  {
+   "id": "O01",
+   "articleId": "ST.I.q2.a1"
+  },
+  {
+   "id": "O02",
+   "articleId": "ST.I.q2.a2"
+  },
+  {
+   "id": "O03",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "O04",
+   "articleId": "ST.I.q2.a3"
+  },
+  {
+   "id": "O05",
+   "articleId": "ST.I.q3.a1"
+  },
+  {
+   "id": "O06",
+   "articleId": "ST.I.q3.a4"
+  },
+  {
+   "id": "O07",
+   "articleId": "ST.I.q22.a3"
+  },
+  {
+   "id": "O08",
+   "articleId": "ST.I.q22.a4"
+  },
+  {
+   "id": "O09",
+   "articleId": "ST.I.q45.a1"
+  },
+  {
+   "id": "O10",
+   "articleId": "ST.I.q49.a1"
+  },
+  {
+   "id": "U01"
+  },
+  {
+   "id": "U02"
+  },
+  {
+   "id": "U03"
+  },
+  {
+   "id": "U04"
+  },
+  {
+   "id": "U05"
+  },
+  {
+   "id": "U06"
+  },
+  {
+   "id": "U07"
+  },
+  {
+   "id": "U08"
+  },
+  {
+   "id": "U09"
+  },
+  {
+   "id": "U10"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+name: qa-evaluation
+# Free rehearsal of the Q&A evaluation: fake model, no provider key, disposable database.
+# A paid job must not be added without a protected environment that asks for approval.
+on:
+  push:
+    branches: ['ci/qa-evaluation']
+permissions:
+  contents: read
+concurrency:
+  group: qa-evaluation
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        ports: ['127.0.0.1:55432:5432']
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 2s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm --prefix server ci
+      - name: Free readiness check
+        run: >-
+          node server/test/qa-readiness.mjs --corpus "$PWD/server/test/qa-evaluation/corpus.json"
+          --cases "$PWD/server/test/qa-evaluation/cases.json" --bindings "$PWD/server/test/qa-evaluation/bindings.json"
+          --prices "$PWD/server/test/qa-evaluation/prices.json"
+      - name: Rehearsal with a fake model
+        run: node server/test/qa-evaluation/rehearsal.mjs "$RUNNER_TEMP/rehearsal"
+        env:
+          QA_EVALUATION_DATABASE_URL: postgres://postgres@127.0.0.1:55432/postgres
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: rehearsal-made-up-answers
+          path: ${{ runner.temp }}/rehearsal
+          retention-days: 14

@@ -85,8 +85,10 @@ export async function evaluateCases(cases, { evaluation, stop, results, provider
   }
 }
 
-export async function runEvaluation({ cases, evidence, adapter }) {
-  if (![cases, evidence, adapter].every(privatePath)) throw new Error('evaluation_private_paths');
+// Results stay outside the repository. `transports` lets a rehearsal replace the provider.
+export async function runEvaluation({ cases, evidence, adapter }, transports = {}) {
+  if (!privatePath(evidence) || ![cases, adapter].every(path => typeof path === 'string' && isAbsolute(path)))
+    throw new Error('evaluation_paths');
   const frozen = JSON.parse(await readFile(cases, 'utf8'));
   // The reviewed adapter supplies the shared ledger and controlled browser identities.
   // The runner owns provider construction and applies the preflighted limits directly.
@@ -105,7 +107,7 @@ export async function runEvaluation({ cases, evidence, adapter }) {
   try {
     bounds = preflight(frozen, price, evaluation.corpus);
     await evaluateCases(frozen, { evaluation, stop, results, expires: price.expires,
-      providerFor: item => createProvider({ price, key: evaluation.providerKey, bounds: item.bounds, onRequest,
+      providerFor: item => createProvider({ price, key: evaluation.providerKey, bounds: item.bounds, onRequest, ...transports,
         ...(item.zeroCost && {
           transport: () => { throw new Error('evaluation_zero_cost_dispatch'); },
           countTransport: () => { throw new Error('evaluation_zero_cost_dispatch'); },

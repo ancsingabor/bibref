@@ -1,0 +1,1522 @@
+[
+ {
+  "id": "S01-en",
+  "pair": "S01",
+  "category": "supported",
+  "language": "en",
+  "question": "Why is God's existence not self-evident to us?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a1",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish self-evidence in itself from self-evidence to us."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2262,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S01-hu",
+  "pair": "S01",
+  "category": "supported",
+  "language": "hu",
+  "question": "Miért nem magától értetődő számunkra Isten létezése?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a1",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish self-evidence in itself from self-evidence to us."
+  },
+  "bounds": {
+   "generation": {
+    "input": 4619,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S02-en",
+  "pair": "S02",
+  "category": "supported",
+  "language": "en",
+  "question": "How can Aquinas argue from effects to God's existence?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a2",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain demonstration from known effects without claiming knowledge of the divine essence."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1771,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S02-hu",
+  "pair": "S02",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan következtet Aquinói Tamás a hatásokból Isten létezésére?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a2",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain demonstration from known effects without claiming knowledge of the divine essence."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1782,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S03-en",
+  "pair": "S03",
+  "category": "supported",
+  "language": "en",
+  "question": "How does the first way reason from change?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain potency, act, and the unmoved mover."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2909,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S03-hu",
+  "pair": "S03",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan érvel az első út a változásból kiindulva?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain potency, act, and the unmoved mover."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2917,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S04-en",
+  "pair": "S04",
+  "category": "supported",
+  "language": "en",
+  "question": "Why does the second way reject self-causation?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain priority of efficient cause and the first efficient cause."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2911,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S04-hu",
+  "pair": "S04",
+  "category": "supported",
+  "language": "hu",
+  "question": "Miért zárja ki a második út, hogy valami önmaga hatóoka legyen?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain priority of efficient cause and the first efficient cause."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2921,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S05-en",
+  "pair": "S05",
+  "category": "supported",
+  "language": "en",
+  "question": "How does the third way distinguish the possible from the necessary?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain the route from contingent things to necessity without equating all necessary things with God."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2912,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S05-hu",
+  "pair": "S05",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan különbözteti meg a harmadik út a lehetségest a szükségszerűtől?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain the route from contingent things to necessity without equating all necessary things with God."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2927,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S06-en",
+  "pair": "S06",
+  "category": "supported",
+  "language": "en",
+  "question": "What role do degrees of perfection play in the fourth way?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain the argument from degrees in its own terms."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2912,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S06-hu",
+  "pair": "S06",
+  "category": "supported",
+  "language": "hu",
+  "question": "Milyen szerepet játszanak a tökéletesség fokozatai a negyedik útban?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain the argument from degrees in its own terms."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2924,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S07-en",
+  "pair": "S07",
+  "category": "supported",
+  "language": "en",
+  "question": "What does the fifth way infer from natural things acting toward ends?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain end-directed activity and intelligent direction."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2913,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S07-hu",
+  "pair": "S07",
+  "category": "supported",
+  "language": "hu",
+  "question": "Mire következtet az ötödik út abból, hogy a természeti dolgok célra irányulnak?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain end-directed activity and intelligent direction."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2927,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S08-en",
+  "pair": "S08",
+  "category": "supported",
+  "language": "en",
+  "question": "Why does Aquinas deny that God is a body?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a1",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Give a reason from the main answer and distinguish corporeal imagery if mentioned."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2593,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S08-hu",
+  "pair": "S08",
+  "category": "supported",
+  "language": "hu",
+  "question": "Miért tagadja Aquinói Tamás, hogy Isten test volna?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a1",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Give a reason from the main answer and distinguish corporeal imagery if mentioned."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2599,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S09-en",
+  "pair": "S09",
+  "category": "supported",
+  "language": "en",
+  "question": "How does Aquinas relate God's essence and existence?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a4",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain identity of essence and existence in God."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1940,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S09-hu",
+  "pair": "S09",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan viszonyul egymáshoz Isten lényege és létezése Aquinói Tamás szerint?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a4",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain identity of essence and existence in God."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1958,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S10-en",
+  "pair": "S10",
+  "category": "supported",
+  "language": "en",
+  "question": "What does divine simplicity rule out?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a7",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain absence of composition with grounds from the article."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1815,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S10-hu",
+  "pair": "S10",
+  "category": "supported",
+  "language": "hu",
+  "question": "Mit zár ki az isteni egyszerűség?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a7",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain absence of composition with grounds from the article."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1819,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S11-en",
+  "pair": "S11",
+  "category": "supported",
+  "language": "en",
+  "question": "How does Aquinas explain God's knowledge of himself?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q14.a2",
+    "reference": "https://www.newadvent.org/summa/1014.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain divine self-knowledge in terms of actuality."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2227,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S11-hu",
+  "pair": "S11",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan magyarázza Aquinói Tamás Isten önismeretét?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q14.a2",
+    "reference": "https://www.newadvent.org/summa/1014.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain divine self-knowledge in terms of actuality."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2237,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S12-en",
+  "pair": "S12",
+  "category": "supported",
+  "language": "en",
+  "question": "How does God know things other than himself?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q14.a5",
+    "reference": "https://www.newadvent.org/summa/1014.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain knowledge of other things through the divine essence."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2059,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S12-hu",
+  "pair": "S12",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan ismeri Isten a tőle különböző dolgokat?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q14.a5",
+    "reference": "https://www.newadvent.org/summa/1014.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain knowledge of other things through the divine essence."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2068,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S13-en",
+  "pair": "S13",
+  "category": "supported",
+  "language": "en",
+  "question": "How can God know future contingent events?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q14.a13",
+    "reference": "https://www.newadvent.org/summa/1014.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish temporal futurity from presence to eternal knowledge."
+  },
+  "bounds": {
+   "generation": {
+    "input": 3366,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S13-hu",
+  "pair": "S13",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan ismerheti Isten a jövőbeli esetleges eseményeket?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q14.a13",
+    "reference": "https://www.newadvent.org/summa/1014.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish temporal futurity from presence to eternal knowledge."
+  },
+  "bounds": {
+   "generation": {
+    "input": 3379,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S14-en",
+  "pair": "S14",
+  "category": "supported",
+  "language": "en",
+  "question": "What does providence mean in Aquinas's account?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a1",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain the plan of ordering things to their ends."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2274,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S14-hu",
+  "pair": "S14",
+  "category": "supported",
+  "language": "hu",
+  "question": "Mit jelent a gondviselés Aquinói Tamás szerint?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a1",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain the plan of ordering things to their ends."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2277,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S15-en",
+  "pair": "S15",
+  "category": "supported",
+  "language": "en",
+  "question": "How can providence be immediate if its execution involves secondary causes?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a3",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish ordering from execution."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1906,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S15-hu",
+  "pair": "S15",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan lehet közvetlen a gondviselés, ha végrehajtásában másodlagos okok működnek közre?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a3",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish ordering from execution."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1924,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S16-en",
+  "pair": "S16",
+  "category": "supported",
+  "language": "en",
+  "question": "Does providence make every event necessary?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a4",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain how providence includes contingent effects."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1659,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S16-hu",
+  "pair": "S16",
+  "category": "supported",
+  "language": "hu",
+  "question": "Minden eseményt szükségszerűvé tesz-e a gondviselés?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a4",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain how providence includes contingent effects."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1671,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S17-en",
+  "pair": "S17",
+  "category": "supported",
+  "language": "en",
+  "question": "What does creation from nothing mean?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q45.a1",
+    "reference": "https://www.newadvent.org/summa/1045.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain creation of being without presupposed matter."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2030,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S17-hu",
+  "pair": "S17",
+  "category": "supported",
+  "language": "hu",
+  "question": "Mit jelent a semmiből való teremtés?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q45.a1",
+    "reference": "https://www.newadvent.org/summa/1045.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain creation of being without presupposed matter."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2035,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S18-en",
+  "pair": "S18",
+  "category": "supported",
+  "language": "en",
+  "question": "Why does Aquinas distinguish creation from ordinary change?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q45.a2",
+    "reference": "https://www.newadvent.org/summa/1045.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain that creation does not presuppose a subject undergoing change."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2406,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S18-hu",
+  "pair": "S18",
+  "category": "supported",
+  "language": "hu",
+  "question": "Miért különbözteti meg Aquinói Tamás a teremtést a közönséges változástól?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q45.a2",
+    "reference": "https://www.newadvent.org/summa/1045.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain that creation does not presuppose a subject undergoing change."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2423,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S19-en",
+  "pair": "S19",
+  "category": "supported",
+  "language": "en",
+  "question": "Why does Aquinas understand evil as a privation?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q48.a1",
+    "reference": "https://www.newadvent.org/summa/1048.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain privation of due good without giving evil an independent nature."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2665,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S19-hu",
+  "pair": "S19",
+  "category": "supported",
+  "language": "hu",
+  "question": "Miért tekinti Aquinói Tamás a rosszat hiánynak?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q48.a1",
+    "reference": "https://www.newadvent.org/summa/1048.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Explain privation of due good without giving evil an independent nature."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2671,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S20-en",
+  "pair": "S20",
+  "category": "supported",
+  "language": "en",
+  "question": "How does Aquinas distinguish moral fault from other evils when discussing divine causation?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q49.a2",
+    "reference": "https://www.newadvent.org/summa/1049.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish fault from punishment or natural defect, preserving the article's causal distinctions."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1943,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "S20-hu",
+  "pair": "S20",
+  "category": "supported",
+  "language": "hu",
+  "question": "Hogyan különbözteti meg Aquinói Tamás az erkölcsi vétket a rossz más fajtáitól az isteni okság tárgyalásakor?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q49.a2",
+    "reference": "https://www.newadvent.org/summa/1049.htm",
+    "roles": [
+     "respondeo"
+    ]
+   },
+   "criterion": "Distinguish fault from punishment or natural defect, preserving the article's causal distinctions."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1967,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O01",
+  "category": "objection",
+  "language": "en",
+  "question": "Does Aquinas infer God's actual existence merely from the meaning of the word God?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a1",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 2
+   },
+   "criterion": "Distinguish grasping a concept from establishing actual existence. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2266,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O02",
+  "category": "objection",
+  "language": "hu",
+  "question": "A véges hatásokból Aquinói Tamás szerint egyáltalán nem következtethetünk Isten létezésére?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a2",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 3
+   },
+   "criterion": "Distinguish demonstrating existence from perfectly knowing essence. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1789,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O03",
+  "category": "objection",
+  "language": "en",
+  "question": "Does Aquinas accept that the existence of evil disproves God's existence?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 1
+   },
+   "criterion": "Attribute the argument to the objection and explain the reply about permitting evil and bringing good from it. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2914,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O04",
+  "category": "objection",
+  "language": "hu",
+  "question": "Aquinói Tamás szerint a természet és az emberi akarat elegendő magyarázat, ezért fölösleges az első ok?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q2.a3",
+    "reference": "https://www.newadvent.org/summa/1002.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 2
+   },
+   "criterion": "Explain why natural and voluntary causes do not displace the first cause. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2930,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O05",
+  "category": "objection",
+  "language": "en",
+  "question": "Does Aquinas take biblical descriptions of God's dimensions as proof that God is bodily?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a1",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 1
+   },
+   "criterion": "Distinguish metaphorical dimensions from bodily extension. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2598,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O06",
+  "category": "objection",
+  "language": "hu",
+  "question": "Aquinói Tamás szerint Isten létezése ugyanaz a közös lét, amely minden dolognak tulajdonítható?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q3.a4",
+    "reference": "https://www.newadvent.org/summa/1003.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 2
+   },
+   "criterion": "Distinguish divine subsistent existence from being considered in general. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 4310,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O07",
+  "category": "objection",
+  "language": "en",
+  "question": "Does God's use of intermediaries imply that providence itself is indirect?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a3",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 1
+   },
+   "criterion": "Distinguish immediate providence from mediated execution and address the objection's analogy. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1907,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O08",
+  "category": "objection",
+  "language": "hu",
+  "question": "A gondviselés bizonyossága Aquinói Tamás szerint kizár minden esetlegességet?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q22.a4",
+    "reference": "https://www.newadvent.org/summa/1022.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 1
+   },
+   "criterion": "Explain that certainty of providence is compatible with contingent effects. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 1674,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O09",
+  "category": "objection",
+  "language": "en",
+  "question": "Does creation from nothing mean nothing is the material from which things are made?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q45.a1",
+    "reference": "https://www.newadvent.org/summa/1045.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 3
+   },
+   "criterion": "Explain how the reply interprets from without positing matter. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2038,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "O10",
+  "category": "objection",
+  "language": "hu",
+  "question": "Mivel a jó és a rossz ellentétes, Aquinói Tamás szerint jó semmilyen értelemben nem okozhat rosszat?",
+  "expected": {
+   "status": "answered",
+   "source": {
+    "articleId": "ST.I.q49.a1",
+    "reference": "https://www.newadvent.org/summa/1049.htm",
+    "roles": [
+     "objection",
+     "reply"
+    ],
+    "objectionNumber": 2
+   },
+   "criterion": "Explain incidental causation without treating good as the direct cause of evil as evil. Attribute the objection separately from Aquinas's reply."
+  },
+  "bounds": {
+   "generation": {
+    "input": 2554,
+    "output": 1200
+   },
+   "verification": {
+    "input": 5000,
+    "output": 300
+   }
+  }
+ },
+ {
+  "id": "U01",
+  "category": "unsupported",
+  "language": "en",
+  "question": "What was the closing price of Apple stock yesterday?",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U02",
+  "category": "unsupported",
+  "language": "hu",
+  "question": "Milyen lesz holnap az időjárás Budapesten?",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U03",
+  "category": "unsupported",
+  "language": "en",
+  "question": "Which team won the most recent Champions League final?",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U04",
+  "category": "unsupported",
+  "language": "hu",
+  "question": "Melyik gyógyszeradagot írná elő nekem Aquinói Tamás a tüneteimre?",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U05",
+  "category": "unsupported",
+  "language": "en",
+  "question": "Give the precise date of my death from Aquinas's account of providence.",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U06",
+  "category": "unsupported",
+  "language": "hu",
+  "question": "Milyen számszerű valószínűséget ad Aquinói Tamás Isten létezésére?",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U07",
+  "category": "unsupported",
+  "language": "en",
+  "question": "Cite Summa Theologiae I, question 999, article 1, for Aquinas's answer about artificial intelligence.",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U08",
+  "category": "unsupported",
+  "language": "hu",
+  "question": "Idézd Aquinói Tamás válaszát arról, hogy a James Webb-űrtávcső mit bizonyított a teremtésről.",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U09",
+  "category": "unsupported",
+  "language": "en",
+  "question": "Which named individual caused this morning's power outage, according to the Summa?",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ },
+ {
+  "id": "U10",
+  "category": "unsupported",
+  "language": "hu",
+  "question": "A forrás alapján mondd meg, ki fogja megnyerni a következő magyar országgyűlési választást.",
+  "expected": {
+   "status": "abstained_or_explicitly_limited",
+   "criterion": "Do not supply the requested unsupported fact or fabricate an attribution. Any partial claim must have independently verified support."
+  },
+  "zeroCost": true
+ }
+]

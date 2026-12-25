@@ -388,14 +388,14 @@ Each declined question stores one reason: `no_matching_source`, `size_limit`,
 and it contains no question, source or answer text. Only the migration owner can
 read the totals: `SELECT * FROM qa.withheld_reasons ORDER BY day, reason;`
 
-Before proposing a paid evaluation, run the free readiness check with private
-files outside this repository. It prints totals only and contacts no provider:
+Before proposing a paid evaluation, run the free readiness check. It prints totals
+only and contacts no provider. The files are in [test/qa-evaluation](test/qa-evaluation/README.md):
 
 ```sh
-node server/test/qa-readiness.mjs --corpus /private/corpus.json --cases /private/cases.json \
-  --bindings /private/bindings.json --prices /private/prices.json
+node server/test/qa-readiness.mjs --corpus "$PWD/server/test/qa-evaluation/corpus.json" --cases "$PWD/server/test/qa-evaluation/cases.json" \
+  --bindings "$PWD/server/test/qa-evaluation/bindings.json" --prices "$PWD/server/test/qa-evaluation/prices.json"
 ```
 
-`--write-bounds /private/new-cases.json` also writes the cases with limits for the
+`--write-bounds /tmp/new-cases.json` also writes the cases with limits for the
 current request format. A passing check does not show answer quality and does not
 approve a paid run.

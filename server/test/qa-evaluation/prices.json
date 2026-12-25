@@ -1,0 +1,14 @@
+{
+ "formatVersion": 1,
+ "version": "evaluation-2026-12-25",
+ "model": "gpt-5.4-mini-2026-03-17",
+ "encoding": "o200k_base",
+ "inputNanoUsdPerToken": 750,
+ "outputNanoUsdPerToken": 4500,
+ "reviewedAt": "2026-12-25T06:59:08.813428+00:00",
+ "expiresAt": "2026-12-26T06:58:08.813428+00:00",
+ "wrapperTokens": {
+  "generation": 128,
+  "verification": 128
+ }
+}

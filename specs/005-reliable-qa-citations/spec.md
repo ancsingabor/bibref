@@ -153,7 +153,7 @@ The maintainer can confirm, without any paid call, that the known citation probl
 
 - **FR-019**: Free checks MUST cover all frozen evaluation questions and every passage of the approved source, and MUST report a clear pass or fail without contacting a paid service.
 - **FR-020**: A paid evaluation MUST NOT start without separate explicit approval, even when all free checks pass.
-- **FR-021**: Private evaluation questions, answers and storage locations MUST NOT be added to the public repository. Published results MUST be limited to totals.
+- **FR-021**: Credentials, financial account details, personal data and local storage paths MUST NOT be added to the public repository, its workflow logs or its artifacts. The evaluation questions, the source text and test answers MAY be published. Unreviewed answers MUST be labeled as such. *(Amended by the maintainer on 2026-12-25; the first version kept questions and answers private.)*
 
 ### Key Entities
 
@@ -162,7 +162,7 @@ The maintainer can confirm, without any paid call, that the known citation probl
 - **Citation**: One or more selected passages from a section, shown with article, section role, link and any labeled generated translation.
 - **Withheld-answer reason**: One of five categories recorded for a declined question, without any text from the question, source or answer.
 - **Receipt**: The existing private, expiring copy of a result that lets the same visitor reopen it.
-- **Frozen evaluation set**: The private, unchanged set of 60 cases: 20 supported questions in each language, 10 objection traps and 10 unsupported questions.
+- **Frozen evaluation set**: The unchanged set of 60 cases: 20 supported questions in each language, 10 objection traps and 10 unsupported questions.
 
 ## Success Criteria *(mandatory)*
 
@@ -192,7 +192,7 @@ The maintainer can confirm, without any paid call, that the known citation probl
 - In an evaluation, a reply cut off at the output limit or a request counted as too large is an unanswered case, and the run continues. Any other failure or unknown outcome still stops the run. The acceptance criteria do not change.
 - Recorded reasons follow the retention rules for existing text-free operation records. They are for the maintainer only; no new page is needed.
 - The free checks can show that citations are exact and that questions fit the limits. They cannot show answer quality; only the paid evaluation with human review can.
-- The feature builds on the Q&A work of feature 003 and the shared storage of feature 004. The approved source and frozen evaluation set stay in private storage and are available to the maintainer for the free checks.
+- The feature builds on the Q&A work of feature 003 and the shared storage of feature 004. The approved source and frozen evaluation set are used unchanged for the free checks. Since 2026-12-25 they are published in `server/test/qa-evaluation/`.
 
 ## Out of Scope
 

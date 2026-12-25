@@ -4,7 +4,7 @@
 node server/test/qa-readiness.mjs --corpus <file> --cases <file> --bindings <file> --prices <file> [--write-bounds <new file>]
 ```
 
-- All paths must be absolute and outside the repository.
+- All paths must be absolute. The `--write-bounds` file must be outside the repository.
 - `--bindings` gives the expected article for each case. `--prices` supplies prices and token allowances; prices are validated as of their own review date, so an expired review is acceptable here, because nothing is bought. A paid run still needs a current review.
 - The command needs no provider key or database and makes no network request.
 

@@ -1,8 +1,8 @@
-// Free check of the private corpus and frozen evaluation cases. It prints totals
+// Free check of the corpus and frozen evaluation cases. It prints totals
 // only and never contacts a provider. See specs/005-reliable-qa-citations.
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { normalizeQuestion } from '../qa/api.js';
@@ -132,7 +132,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const names = ['corpus', 'cases', 'bindings', 'prices'];
     const { values } = parseArgs({ options: Object.fromEntries([...names, 'write-bounds'].map(name => [name, { type: 'string' }])) });
     const output = values['write-bounds'];
-    if (!names.every(name => privatePath(values[name])) || (output !== undefined && !privatePath(output))) throw new Error('readiness_private_paths');
+    if (!names.every(name => values[name] && isAbsolute(values[name])) || (output !== undefined && !privatePath(output))) throw new Error('readiness_paths');
     const input = {};
     for (const name of names) input[name] = JSON.parse(await readFile(values[name], 'utf8'));
     const { checks, bounded } = readiness(input);
@@ -140,7 +140,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (checks.some(item => !item.pass)) process.exitCode = 1;
     else if (output) await writeFile(output, JSON.stringify(bounded, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
   } catch {
-    process.stderr.write('The readiness check stopped. Check the private file paths and contents.\n');
+    process.stderr.write('The readiness check stopped. Check the file paths and contents.\n');
     process.exitCode = 1;
   }
 }

@@ -80,7 +80,7 @@ test('a wrong case set, article, size or budget fails', () => {
 const run = (...args) => new Promise(resolve => execFile(process.execPath,
   [join(import.meta.dirname, 'qa-readiness.mjs'), ...args], (error, stdout, stderr) => resolve({ code: error?.code ?? 0, output: stdout + stderr })));
 
-test('the command prints totals only and guards its private files', async t => {
+test('the command prints totals only and guards its files', async t => {
   const folder = await mkdtemp(join(tmpdir(), 'qa-readiness-'));
   t.after(() => rm(folder, { recursive: true }));
   const path = name => join(folder, name + '-path-sentinel.json');
@@ -103,9 +103,12 @@ test('the command prints totals only and guards its private files', async t => {
   assert.match(bad.output, /^fail {2}Case set/m);
   await assert.rejects(readFile(path('new')), { code: 'ENOENT' }, 'limits are written only when all checks pass');
 
-  for (const wrong of ['corpus.json', join(import.meta.dirname, 'fixtures/qa/receipts-v1.json')]) {
-    const denied = await run('--corpus', wrong, ...args.slice(2));
-    assert.equal(denied.code, 1);
-    assert.doesNotMatch(denied.output, /pass|receipts|corpus\.json/);
+  await writeFile(path('cases'), JSON.stringify(cases));
+  const inside = join(import.meta.dirname, 'new-limits.json');
+  for (const wrong of [['--corpus', 'corpus.json', ...args.slice(2)], [...args, '--write-bounds', inside]]) {
+    const denied = await run(...wrong);
+    assert.equal(denied.code, 1, 'relative inputs and output inside the repository are refused');
+    assert.doesNotMatch(denied.output, /pass|limits|corpus\.json/);
   }
+  await assert.rejects(readFile(inside), { code: 'ENOENT' });
 });
