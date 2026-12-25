@@ -25,7 +25,7 @@ export async function createEvaluation() {
   const corpus = JSON.parse(await file('corpus.json'));
   if (corpusVersion(corpus) !== corpus.manifest.version) throw new Error('evaluation_corpus_identity');
   const order = new Map(JSON.parse(await file('cases.json')).map((item, index) => [item.id, index]));
-  const providerKey = rehearsal ? 'rehearsal' : process.env.BIBREF_QA_PROVIDER_KEY;
+  const providerKey = rehearsal ? 'rehearsal' : process.env.BIBREF_QA_PROVIDER_KEY?.trim();
   if (!providerKey) throw new Error('evaluation_secret_missing');
   const url = new URL(process.env.QA_EVALUATION_DATABASE_URL);
   if (url.hostname !== '127.0.0.1') throw new Error('evaluation_database_scope');

@@ -5,8 +5,8 @@
  "encoding": "o200k_base",
  "inputNanoUsdPerToken": 750,
  "outputNanoUsdPerToken": 4500,
- "reviewedAt": "2026-12-25T06:59:08.813428+00:00",
- "expiresAt": "2026-12-26T06:58:08.813428+00:00",
+ "reviewedAt": "2026-12-25T07:56:47.695165+00:00",
+ "expiresAt": "2026-12-26T07:55:47.695165+00:00",
  "wrapperTokens": {
   "generation": 128,
   "verification": 128

@@ -13,8 +13,10 @@ Public inputs for testing the Q&A: 60 fixed questions and the source text of 181
 
 **Test answers are unreviewed model output. They may misstate Aquinas.** Rehearsal answers are made up.
 
-The `qa-evaluation` workflow runs the rehearsal on `ci/qa-evaluation`. It has no provider key and makes no paid calls.
-A paid run needs separate approval. Never put a key, password, personal data or local path in this folder.
+The `qa-evaluation` workflow runs on `ci/qa-evaluation`. The rehearsal has no provider key and makes no paid calls.
+The paid job then waits for the maintainer's approval in the protected `qa-paid-evaluation` environment. **Every approval
+spends money**, at most $0.70. It sends the questions and source excerpts to OpenAI, once per case without retries.
+GitHub's "Re-run" is refused. Only the evaluation step can read the key; delete the key afterwards. Never put a key, password, personal data or local path in this folder.
 
 ## Source
 

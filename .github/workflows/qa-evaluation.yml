@@ -1,13 +1,11 @@
 name: qa-evaluation
-# Free rehearsal of the Q&A evaluation: fake model, no provider key, disposable database.
-# A paid job must not be added without a protected environment that asks for approval.
+# Rehearsal: free, with a fake model and no provider key. Paid: waits for approval in the
+# protected qa-paid-evaluation environment, which alone holds the key. Every approval spends money.
 on:
   push:
     branches: ['ci/qa-evaluation']
 permissions:
   contents: read
-concurrency:
-  group: qa-evaluation
 jobs:
   rehearsal:
     runs-on: ubuntu-24.04
@@ -44,3 +42,39 @@ jobs:
           name: rehearsal-made-up-answers
           path: ${{ runner.temp }}/rehearsal
           retention-days: 14
+  paid:
+    needs: rehearsal
+    environment: qa-paid-evaluation
+    concurrency:
+      group: qa-paid-evaluation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        ports: ['127.0.0.1:55432:5432']
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 2s --health-retries 10
+    steps:
+      # Fixed versions and no install scripts, because a later step holds the key.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm --prefix server ci --ignore-scripts --omit=dev
+      - name: Paid evaluation
+        run: >-
+          node server/test/qa-live.mjs --cases "$PWD/server/test/qa-evaluation/cases.json"
+          --adapter "$PWD/server/test/qa-evaluation/adapter.mjs" --evidence "$RUNNER_TEMP/evaluation"
+        env:
+          BIBREF_QA_PROVIDER_KEY: ${{ secrets.BIBREF_QA_PROVIDER_KEY }}
+          QA_EVALUATION_DATABASE_URL: postgres://postgres@127.0.0.1:55432/postgres
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: unreviewed-model-answers
+          path: ${{ runner.temp }}/evaluation
+          retention-days: 90
